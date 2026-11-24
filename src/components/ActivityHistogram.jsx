@@ -334,16 +334,13 @@ export default function ActivityHistogram({
             let transitionStyle = 'background-color 200ms ease';
             if (!prefersReducedMotion) {
               if (!entranceFinished) {
-                transitionStyle =
-                  'transform 900ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease';
+                const delayMs = idx * 18;
+                transitionStyle = `transform 900ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, background-color 200ms ease`;
               } else {
                 transitionStyle =
                   'transform 200ms cubic-bezier(0.2, 0, 0, 1), background-color 200ms ease';
               }
             }
-
-            const delayStyle =
-              !prefersReducedMotion && !entranceFinished ? `${idx * 18}ms` : '0ms';
 
             return (
               <div
@@ -357,8 +354,7 @@ export default function ActivityHistogram({
                     transformOrigin: 'bottom',
                     transform: `scaleY(${targetScale})`,
                     backgroundColor: barBg,
-                    transition: transitionStyle,
-                    transitionDelay: delayStyle
+                    transition: transitionStyle
                   }}
                 />
               </div>

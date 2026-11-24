@@ -339,7 +339,7 @@ body {
   box-sizing: border-box;
 }
 
-@media (min-width: 900px) and (min-height: 700px) {
+@media (min-width: 800px) and (min-height: 700px) {
   .about-section-container {
     height: 100dvh !important;
     min-height: 100vh !important;
@@ -355,7 +355,7 @@ body {
   }
 }
 
-@media (max-width: 899px), (max-height: 699px) {
+@media (max-width: 799px), (max-height: 699px) {
   .about-section-container {
     height: auto !important;
     min-height: 100dvh !important;
