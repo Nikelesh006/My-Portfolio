@@ -2,8 +2,15 @@ import { useState, useEffect, useRef, useMemo, useCallback, Suspense, useLayoutE
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { SKILL_CATEGORIES } from '../constants/skillsData';
-import { createPanelTexture, createNameTexture } from '../lib/createPanelTexture';
-import { X, ArrowLeft, ShieldCheck, Compass } from 'lucide-react';
+import { createPanelTexture, createTrophyPlaqueTexture } from '../lib/createPanelTexture';
+import {
+  IccWorldCupTrophy,
+  IplTrophy,
+  T20WorldCupTrophy,
+  ChampionsTrophy,
+  TrophyStation
+} from './ThreeTrophies';
+import { X, ArrowLeft, Trophy, Award, Medal } from 'lucide-react';
 
 /**
  * ============================================================================
@@ -134,9 +141,17 @@ export function checkCollision(x, z, currentY) {
       return true; // Blocked by the one pillar
     }
 
-    // 3. Ground floor central plinth at [0, 1.6]
+    // 3. Ground floor central World Cup trophy plinth at [0, 1.6]
     if (Math.hypot(x - PLINTH_X, z - PLINTH_Z) < 0.57 + WALL_CLEARANCE) {
       return true; // Blocked by central plinth
+    }
+
+    // 4. Left and Right trophy pedestals at [-3.6, 1.6] and [3.6, 1.6]
+    if (Math.hypot(x - (-3.6), z - 1.6) < 0.42 + WALL_CLEARANCE) {
+      return true;
+    }
+    if (Math.hypot(x - 3.6, z - 1.6) < 0.42 + WALL_CLEARANCE) {
+      return true;
     }
   }
 
@@ -647,77 +662,97 @@ function LoftArchitecture({ onWallClick }) {
 }
 
 /**
- * Centerpiece: Museum Pedestal with Slowly Rotating 3D Name "Nikeleshwaran"
- * Scaled down by 25% and placed near middle of ground hall [0, 0, 1.6], clear of stairs
+ * Centerpiece: Museum Pedestal with Slowly Rotating 3D ICC Cricket World Cup Trophy
+ * Placed near middle of ground hall [0, 0, 1.6], clear of stairs
  */
 function Centerpiece({ onInspectCenter }) {
-  const groupRef = useRef();
-  const nameTexture = useMemo(() => createNameTexture('NIKELESHWARAN'), []);
+  const plaqueTexture = useMemo(
+    () => createTrophyPlaqueTexture('2011 ICC WORLD CUP', 'CHAMPIONS · TEAM INDIA'),
+    []
+  );
 
   useEffect(() => {
     return () => {
-      if (nameTexture) nameTexture.dispose();
+      if (plaqueTexture) plaqueTexture.dispose();
     };
-  }, [nameTexture]);
-
-  useFrame((_, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.35;
-    }
-  });
+  }, [plaqueTexture]);
 
   return (
     <group position={[PLINTH_X, 0, PLINTH_Z]}>
-      {/* Pedestal Base (Scaled by 0.75) */}
-      <mesh position={[0, 0.29, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.52, 0.62, 0.58, 36]} />
+      {/* Plinth Base Cylinder in dark charcoal marble */}
+      <mesh position={[0, 0.32, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.55, 0.65, 0.64, 36]} />
         <meshStandardMaterial color="#18181b" roughness={0.3} metalness={0.2} />
       </mesh>
 
-      {/* Pedestal Collar Accent */}
-      <mesh position={[0, 0.595, 0]}>
-        <cylinderGeometry args={[0.55, 0.55, 0.03, 36]} />
+      {/* Plinth Collar Accent - Gold */}
+      <mesh position={[0, 0.645, 0]}>
+        <cylinderGeometry args={[0.57, 0.57, 0.03, 36]} />
         <meshStandardMaterial
-          color="#7c8cff"
-          roughness={0.2}
-          metalness={0.6}
-          emissive="#7c8cff"
-          emissiveIntensity={0.2}
+          color="#facc15"
+          roughness={0.15}
+          metalness={0.9}
+          emissive="#eab308"
+          emissiveIntensity={0.25}
         />
       </mesh>
 
-      {/* Rotating 3D Centerpiece Sculpture (Scaled down by 25%) */}
-      <group ref={groupRef} position={[0, 0.88, 0]}>
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[1.28, 0.39, 0.06]} />
-          <meshStandardMaterial color="#09090b" roughness={0.3} metalness={0.5} />
-        </mesh>
-        <mesh position={[0, 0, 0.032]}>
-          <planeGeometry args={[1.24, 0.35]} />
-          <meshBasicMaterial map={nameTexture} />
-        </mesh>
-        <mesh position={[0, 0, -0.032]} rotation={[0, Math.PI, 0]}>
-          <planeGeometry args={[1.24, 0.35]} />
-          <meshBasicMaterial map={nameTexture} />
+      {/* Rotating Gold-Rimmed Turntable Disc */}
+      <mesh position={[0, 0.67, 0]} receiveShadow>
+        <cylinderGeometry args={[0.52, 0.52, 0.02, 36]} />
+        <meshStandardMaterial color="#09090b" roughness={0.8} />
+      </mesh>
+
+      {/* Front Dedication Plaque on Plinth */}
+      <group position={[0, 0.32, 0.59]} rotation={[-0.12, 0, 0]}>
+        <mesh>
+          <planeGeometry args={[0.52, 0.26]} />
+          <meshBasicMaterial map={plaqueTexture} />
         </mesh>
       </group>
+
+      {/* Procedural 3D ICC Cricket World Cup Trophy atop turntable */}
+      <group position={[0, 0.68, 0]}>
+        <IccWorldCupTrophy scale={1.12} rotationSpeed={0.35} />
+      </group>
+
+      {/* Focused Top Downward Spotlight on World Cup Trophy */}
+      <pointLight
+        position={[0, 3.2, 0]}
+        color="#fef08a"
+        intensity={1.8}
+        distance={5.0}
+        decay={2}
+      />
     </group>
   );
 }
 
 /**
- * Individual Framed Exhibit Panel with Label Plaque & Spotlight Accent
+ * Individual Framed Exhibit Board featuring MS Dhoni's Photograph & Typographic Plaque
  * Rescaled to 2.6m wide by 1.65m high
  */
 function ExhibitPanel({ category, onSelect, isHovered, onHover, onUnhover }) {
   const panelRef = useRef();
-  const texture = useMemo(() => createPanelTexture(category), [category]);
+  const plaqueTexture = useMemo(() => createPanelTexture(category), [category]);
+
+  // Load MS Dhoni's photograph as texture
+  const photoTexture = useMemo(() => {
+    const loader = new THREE.TextureLoader();
+    const tex = loader.load(category.image || '/ms_dhoni.jpg');
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    return tex;
+  }, [category.image]);
 
   useEffect(() => {
     return () => {
-      if (texture) texture.dispose();
+      if (plaqueTexture) plaqueTexture.dispose();
+      if (photoTexture) photoTexture.dispose();
     };
-  }, [texture]);
+  }, [plaqueTexture, photoTexture]);
 
   useFrame(() => {
     if (!panelRef.current) return;
@@ -758,10 +793,24 @@ function ExhibitPanel({ category, onSelect, isHovered, onHover, onUnhover }) {
           />
         </mesh>
 
-        {/* Canvas Exhibit Print (Surface - 2.6m x 1.65m, 2048px text texture) */}
-        <mesh position={[0, 0, 0.02]}>
-          <planeGeometry args={[2.6, 1.65]} />
-          <meshBasicMaterial map={texture} />
+        {/* Left Section: MS Dhoni's Photograph in Gold-Matted Bevel Frame (1.05m x 1.45m) */}
+        <group position={[-0.64, 0, 0.02]}>
+          {/* Gold inner matting bevel */}
+          <mesh position={[0, 0, -0.005]}>
+            <boxGeometry args={[1.14, 1.51, 0.02]} />
+            <meshStandardMaterial color="#d4af37" roughness={0.3} metalness={0.75} />
+          </mesh>
+          {/* Photograph Canvas with authentic MS Dhoni image */}
+          <mesh position={[0, 0, 0.01]}>
+            <planeGeometry args={[1.08, 1.45]} />
+            <meshStandardMaterial map={photoTexture} roughness={0.2} metalness={0.05} />
+          </mesh>
+        </group>
+
+        {/* Right Section: Museum Typographic Plaque (1.26m x 1.45m) */}
+        <mesh position={[0.59, 0, 0.02]}>
+          <planeGeometry args={[1.26, 1.45]} />
+          <meshBasicMaterial map={plaqueTexture} />
         </mesh>
 
         {/* Small Museum Label Plaque Beside Panel */}
@@ -780,8 +829,8 @@ function ExhibitPanel({ category, onSelect, isHovered, onHover, onUnhover }) {
         <pointLight
           position={[0, 1.15, 0.5]}
           color="#ffffff"
-          intensity={0.8}
-          distance={4.0}
+          intensity={0.9}
+            distance={4.0}
           decay={2}
         />
       </group>
@@ -1322,10 +1371,43 @@ export default function SkillsGallery3D({
             }}
           />
 
-          {/* Centerpiece Plinth on Ground Floor [0, 0, 2.0] */}
+          {/* Centerpiece Plinth on Ground Floor [0, 0, 1.6]: Rotating ICC Cricket World Cup 2011 Trophy */}
           <Centerpiece onInspectCenter={() => {}} />
 
-          {/* 6 Skill Panels Spread across Ground Floor and Mezzanine */}
+          {/* Left Trophy Station on Ground Floor [-3.6, 0, 1.6]: 2007 ICC T20 World Cup Trophy */}
+          <TrophyStation
+            position={[-3.6, 0, 1.6]}
+            rotation={[0, 0.15, 0]}
+            title="2007 ICC T20 WORLD CUP"
+            subtitle="INAUGURAL CHAMPIONS · SOUTH AFRICA"
+            accentColor="#06b6d4"
+          >
+            <T20WorldCupTrophy scale={0.95} rotationSpeed={0.3} />
+          </TrophyStation>
+
+          {/* Right Trophy Station on Ground Floor [3.6, 0, 1.6]: 2013 ICC Champions Trophy */}
+          <TrophyStation
+            position={[3.6, 0, 1.6]}
+            rotation={[0, -0.15, 0]}
+            title="2013 CHAMPIONS TROPHY"
+            subtitle="TRIPLE CROWN WINNERS · ENGLAND"
+            accentColor="#10b981"
+          >
+            <ChampionsTrophy scale={0.95} rotationSpeed={0.3} />
+          </TrophyStation>
+
+          {/* Mezzanine Center Trophy Station [0, 3.0, -4.6]: 5x IPL Championship Trophy (CSK) */}
+          <TrophyStation
+            position={[0, 3.0, -4.6]}
+            rotation={[0, 0, 0]}
+            title="5× IPL CHAMPIONSHIPS"
+            subtitle="CHENNAI SUPER KINGS DYNASTY"
+            accentColor="#eab308"
+          >
+            <IplTrophy scale={1.05} rotationSpeed={0.3} />
+          </TrophyStation>
+
+          {/* 6 Exhibit Boards with MS Dhoni's Photograph & Milestones across Ground Floor and Mezzanine */}
           {SKILL_CATEGORIES.map((category) => (
             <ExhibitPanel
               key={category.id}
@@ -1453,7 +1535,7 @@ export default function SkillsGallery3D({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`${selectedCategory.title} Skills Breakdown`}
+          aria-label={`${selectedCategory.title} Tournament Archive`}
           className="absolute right-4 z-30 w-[min(380px,calc(100vw-32px))] bg-neutral-950/95 backdrop-blur-xl border border-white/15 rounded-2xl p-6 flex flex-col justify-between shadow-2xl text-white animate-in slide-in-from-right duration-300 pointer-events-auto"
           style={{
             top: 'calc(clamp(60px, 7.5vh, 80px) + 2vh)',
@@ -1476,7 +1558,7 @@ export default function SkillsGallery3D({
                 type="button"
                 onClick={handleCloseInspect}
                 className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-neutral-300 hover:text-white transition-colors cursor-pointer"
-                aria-label="Close skills breakdown"
+                aria-label="Close tournament archive"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1491,22 +1573,19 @@ export default function SkillsGallery3D({
               </p>
             </div>
 
-            <div className="mt-6 flex flex-col gap-3.5 font-mono">
-              {selectedCategory.skills?.map((skill) => (
-                <div key={skill.name} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-neutral-200">{skill.name}</span>
-                    <span className="text-neutral-400">{skill.level}%</span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-700 ease-out"
-                      style={{
-                        width: `${skill.level}%`,
-                        backgroundColor: selectedCategory.color || '#3b82f6'
-                      }}
-                    />
-                  </div>
+            {/* Dhoni Milestone Highlights (No skill percentages) */}
+            <div className="mt-5 flex flex-col gap-2.5 font-mono overflow-y-auto max-h-[46vh] pr-1">
+              {selectedCategory.highlights?.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex flex-col gap-1 p-2.5 rounded-xl bg-white/5 border border-white/10"
+                >
+                  <span className="text-[11px] font-semibold text-amber-400 uppercase tracking-wider">
+                    {item.label}
+                  </span>
+                  <span className="text-xs sm:text-sm font-sans font-medium text-white leading-snug">
+                    {item.value}
+                  </span>
                 </div>
               ))}
             </div>
@@ -1521,9 +1600,9 @@ export default function SkillsGallery3D({
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to room (ESC)</span>
             </button>
-            <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-mono">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Verified Production</span>
+            <div className="flex items-center gap-1.5 text-[11px] text-amber-400 font-mono">
+              <Trophy className="w-3.5 h-3.5 text-amber-400" />
+              <span>ICC Legend & Champion</span>
             </div>
           </div>
         </div>

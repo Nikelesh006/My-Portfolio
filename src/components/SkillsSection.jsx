@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { SKILL_CATEGORIES, HEADLINE } from '../constants/skillsData';
-import { Box, ShieldCheck } from 'lucide-react';
+import { Box, Trophy, Medal } from 'lucide-react';
 
 export { SKILL_CATEGORIES, HEADLINE };
 
@@ -36,10 +36,10 @@ function SkillsLoadingFallback() {
     <div className="absolute inset-0 w-full h-full bg-[#f5f5f2] flex flex-col items-center justify-center p-6 text-neutral-800 z-10">
       <div className="w-12 h-12 rounded-full border-2 border-neutral-300 border-t-neutral-800 animate-spin mb-4" />
       <span className="font-mono text-sm tracking-wide text-neutral-800 font-semibold">
-        Loading Virtual 3D Gallery...
+        Loading 3D Trophy Gallery...
       </span>
       <span className="font-mono text-xs text-neutral-500 mt-1">
-        Preparing architectural room & high-key gallery lighting
+        Preparing MS Dhoni architectural showcase & 3D trophies
       </span>
     </div>
   );
@@ -57,7 +57,7 @@ function SkillsCardGrid({ categories }) {
           className="group relative flex flex-col justify-between p-5 sm:p-6 rounded-2xl bg-neutral-50 border border-neutral-200/80 hover:border-neutral-400 hover:shadow-md transition-all duration-200"
         >
           <div>
-            {/* Header: Tag & Title */}
+            {/* Header: Tag, Title & Dhoni Photo Thumbnail */}
             <div className="flex items-center justify-between pb-3 border-b border-neutral-200/60 mb-3">
               <div className="flex items-center gap-2">
                 <span
@@ -65,39 +65,40 @@ function SkillsCardGrid({ categories }) {
                   style={{ backgroundColor: category.color }}
                 />
                 <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
-                  {category.id}
+                  Trophy Exhibit // {category.id}
                 </span>
               </div>
-              <span className="text-[11px] font-mono text-emerald-600 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3" />
-                <span>Production</span>
+              <span className="text-[11px] font-mono text-amber-700 bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-full flex items-center gap-1">
+                <Trophy className="w-3 h-3 text-amber-600" />
+                <span>ICC Champion</span>
               </span>
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-black tracking-tight text-neutral-900">
-              {category.title}
-            </h3>
-            <p className="text-xs sm:text-sm text-neutral-600 mt-1 leading-relaxed">
-              {category.description}
-            </p>
+            <div className="flex gap-4 items-start mt-2">
+              {category.image && (
+                <img
+                  src={category.image}
+                  alt={category.title}
+                  className="w-20 h-24 object-cover rounded-lg border border-neutral-300 shadow-xs shrink-0"
+                  loading="lazy"
+                />
+              )}
+              <div>
+                <h3 className="text-xl sm:text-2xl font-black tracking-tight text-neutral-900">
+                  {category.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-neutral-600 mt-1 leading-relaxed">
+                  {category.description}
+                </p>
+              </div>
+            </div>
 
-            {/* Skills Level Progress Bars */}
-            <div className="mt-5 flex flex-col gap-3 font-mono">
-              {category.skills?.map((skill) => (
-                <div key={skill.name} className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-neutral-800">{skill.name}</span>
-                    <span className="text-neutral-500">{skill.level}%</span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-neutral-200/70 overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-500"
-                      style={{
-                        width: `${skill.level}%`,
-                        backgroundColor: category.color || '#3b82f6'
-                      }}
-                    />
-                  </div>
+            {/* Tournament Highlights & Records */}
+            <div className="mt-4 flex flex-col gap-2 font-mono">
+              {category.highlights?.map((item) => (
+                <div key={item.label} className="flex flex-col text-xs bg-white p-2.5 rounded-lg border border-neutral-200/60">
+                  <span className="text-neutral-500 text-[10px] uppercase font-bold tracking-wider">{item.label}</span>
+                  <span className="text-neutral-900 font-semibold mt-0.5">{item.value}</span>
                 </div>
               ))}
             </div>
@@ -238,14 +239,14 @@ export default function SkillsSection({ className = '' }) {
             pointerEvents: isExpanded ? 'none' : 'auto'
           }}
         >
-          {/* a) TOP: Wordmark "SKILLS" / "GALLERY" in Ultra-Bold Grotesque + Square Down Arrow Icon */}
+          {/* a) TOP: Wordmark "DHONI" / "GALLERY" in Ultra-Bold Grotesque + Square Down Arrow Icon */}
           <div className="w-full flex flex-col items-start select-none">
             <div
               className="flex flex-col items-start leading-[0.9] tracking-[-0.04em] font-black uppercase text-black"
               style={{ fontSize: 'clamp(40px, 5vw, 96px)' }}
             >
               <div className="flex items-center">
-                <span>SKILLS</span>
+                <span>DHONI</span>
                 <SquareDownArrowIcon className="ml-3 sm:ml-4 w-[0.52em] h-[0.52em] text-black shrink-0" />
               </div>
               <span>GALLERY</span>
@@ -268,28 +269,26 @@ export default function SkillsSection({ className = '' }) {
 
           {/* c) BOTTOM: Two Rectangular Buttons Side by Side (Right-Aligned) */}
           <div className="w-full flex items-center justify-end gap-3.5 flex-wrap sm:flex-nowrap">
-            {/* Button 1: Skills archive (opens list view) */}
+            {/* Button 1: Trophy archive (opens list view) */}
             <button
               type="button"
               data-testid="skills-archive-btn"
               onClick={() => setViewMode('list')}
               className="py-[14px] px-[18px] bg-white text-black hover:bg-neutral-100 border border-black rounded-none font-mono uppercase tracking-wider font-semibold transition-colors cursor-pointer shadow-xs focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2"
               style={{ fontSize: 'clamp(13px, 1vw, 17px)' }}
-              aria-label="Open skills archive list view"
+              aria-label="Open trophy archive list view"
             >
-              Skills archive
+              Trophy archive
             </button>
 
-            {/* Button 2: Download resume (placeholder link) */}
+            {/* Button 2: Career achievements */}
             <a
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#about"
               className="py-[14px] px-[18px] bg-black text-white hover:bg-neutral-800 border border-black rounded-none font-mono uppercase tracking-wider font-semibold transition-colors cursor-pointer inline-flex items-center justify-center shadow-xs focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2"
               style={{ fontSize: 'clamp(13px, 1vw, 17px)' }}
-              aria-label="Download resume PDF"
+              aria-label="View Career Achievements"
             >
-              Download resume
+              Captain Cool
             </a>
           </div>
         </div>
@@ -350,7 +349,7 @@ export default function SkillsSection({ className = '' }) {
             style={{ fontSize: 'clamp(40px, 5vw, 96px)' }}
           >
             <div className="flex items-center">
-              <span>SKILLS</span>
+              <span>DHONI</span>
               <SquareDownArrowIcon className="ml-3 sm:ml-4 w-[0.52em] h-[0.52em] text-black shrink-0" />
             </div>
             <span>GALLERY</span>
