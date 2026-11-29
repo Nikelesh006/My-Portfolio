@@ -31,13 +31,11 @@ html {
   }
 }
 
-#home,
-#experience {
+#home {
   scroll-margin-top: clamp(64px, 7.5vh, 80px);
 }
 
-#about,
-#skills {
+#about {
   scroll-margin-top: 0px;
 }
 

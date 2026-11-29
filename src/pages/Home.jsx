@@ -4,11 +4,7 @@ import TechText from '../components/TechText';
 import GhostType from '../components/GhostType';
 import ColorRevealPhoto from '../components/ColorRevealPhoto';
 import FluxLines from '../components/FluxLines';
-import TerminalWindow from '../components/TerminalWindow';
-import ExperienceHeading from '../components/ExperienceHeading';
-import CometDial from '../components/CometDial';
 import AboutSection from '../components/AboutSection';
-import SkillsSection from '../components/SkillsSection';
 import { playClickSound } from '../lib/navigation';
 import mePhoto from '../assets/me.png';
 
@@ -55,34 +51,6 @@ export default function Home() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const cardRef = useRef(null);
-  const dialRedirectTimerRef = useRef(null);
-  const hasRedirectedRef = useRef(false);
-
-  // CometDial 100% threshold redirection to Code Craft
-  const handleDialRedirect = (val) => {
-    if (val >= 100 && !hasRedirectedRef.current) {
-      if (!dialRedirectTimerRef.current) {
-        playClickSound();
-        dialRedirectTimerRef.current = setTimeout(() => {
-          hasRedirectedRef.current = true;
-          window.location.href = 'https://www.codecraftnet.com';
-        }, 350);
-      }
-    } else if (val < 100) {
-      if (dialRedirectTimerRef.current) {
-        clearTimeout(dialRedirectTimerRef.current);
-        dialRedirectTimerRef.current = null;
-      }
-    }
-  };
-
-  useEffect(() => {
-    return () => {
-      if (dialRedirectTimerRef.current) {
-        clearTimeout(dialRedirectTimerRef.current);
-      }
-    };
-  }, []);
 
   // Prevent background scrolling when mobile menu modal is open
   useEffect(() => {
@@ -173,27 +141,15 @@ export default function Home() {
       setIsScrolled(scrollY > 80);
 
       const aboutEl = document.getElementById('about');
-      const expEl = document.getElementById('experience');
-      const skillsEl = document.getElementById('skills');
 
-      if (skillsEl && skillsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
-        setActiveSection('skills');
-        if (window.location.hash !== '#skills') {
-          window.history.replaceState(null, '', '#skills');
-        }
-      } else if (expEl && expEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
-        setActiveSection('experience');
-        if (window.location.hash !== '#experience') {
-          window.history.replaceState(null, '', '#experience');
-        }
-      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+      if (aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
         setActiveSection('about');
         if (window.location.hash !== '#about') {
           window.history.replaceState(null, '', '#about');
         }
       } else {
         setActiveSection('home');
-        if (window.location.hash === '#skills' || window.location.hash === '#experience' || window.location.hash === '#about') {
+        if (window.location.hash === '#about' || window.location.hash === '#skills' || window.location.hash === '#experience') {
           window.history.replaceState(null, '', '#home');
         }
       }
@@ -204,49 +160,17 @@ export default function Home() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Handle direct loads to /#about, /#experience, /#skills or corresponding paths
+  // Handle direct loads to /#about or corresponding paths
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const path = window.location.pathname.toLowerCase();
     const hash = window.location.hash.toLowerCase();
 
-    if (path === '/experience' || path === '/experience/') {
-      window.history.replaceState(null, '', '/#experience');
-    } else if (path === '/about' || path === '/about/') {
+    if (path === '/about' || path === '/about/') {
       window.history.replaceState(null, '', '/#about');
-    } else if (path === '/skills' || path === '/skills/') {
-      window.history.replaceState(null, '', '/#skills');
     }
 
-    if (hash === '#skills' || path === '/skills' || path === '/skills/') {
-      setActiveSection('skills');
-      const scrollToSkills = () => {
-        const el = document.getElementById('skills');
-        if (el) el.scrollIntoView({ behavior: 'auto' });
-      };
-      const t1 = setTimeout(scrollToSkills, 60);
-      const t2 = setTimeout(scrollToSkills, 250);
-      const t3 = setTimeout(scrollToSkills, 600);
-      return () => {
-        clearTimeout(t1);
-        clearTimeout(t2);
-        clearTimeout(t3);
-      };
-    } else if (hash === '#experience' || path === '/experience' || path === '/experience/') {
-      setActiveSection('experience');
-      const scrollToExp = () => {
-        const el = document.getElementById('experience');
-        if (el) el.scrollIntoView({ behavior: 'auto' });
-      };
-      const t1 = setTimeout(scrollToExp, 60);
-      const t2 = setTimeout(scrollToExp, 250);
-      const t3 = setTimeout(scrollToExp, 600);
-      return () => {
-        clearTimeout(t1);
-        clearTimeout(t2);
-        clearTimeout(t3);
-      };
-    } else if (hash === '#about' || path === '/about' || path === '/about/') {
+    if (hash === '#about' || path === '/about' || path === '/about/') {
       setActiveSection('about');
       const scrollToAbout = () => {
         const el = document.getElementById('about');
@@ -269,13 +193,7 @@ export default function Home() {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.toLowerCase();
-      if (hash === '#skills') {
-        const el = document.getElementById('skills');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      } else if (hash === '#experience') {
-        const el = document.getElementById('experience');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      } else if (hash === '#about') {
+      if (hash === '#about') {
         const el = document.getElementById('about');
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       } else if (hash === '#home' || !hash) {
@@ -369,7 +287,7 @@ export default function Home() {
       {/* ================= 1. FIXED TOP NAVBAR ================= */}
       <header
         className={`fixed top-0 left-0 right-0 z-40 w-full px-4 sm:px-6 min-[900px]:px-[4vw] flex items-center justify-between transition-all duration-300 min-h-[clamp(60px,7.5vh,80px)] ${
-          isScrolled || activeSection === 'skills' || activeSection === 'about' || activeSection === 'experience'
+          isScrolled || activeSection === 'about'
             ? 'bg-white/85 backdrop-blur-md border-b border-neutral-200/80 shadow-xs py-3 sm:py-3.5'
             : 'bg-transparent border-b border-transparent py-[clamp(16px,2.5vh,28px)]'
         }`}
@@ -409,35 +327,6 @@ export default function Home() {
             }`}
           >
             About
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection('experience')}
-            className={`cursor-pointer transition-colors flex items-center gap-1 ${
-              activeSection === 'experience'
-                ? 'text-black font-bold border-b-2 border-black pb-0.5'
-                : 'text-neutral-600 hover:text-black'
-            }`}
-          >
-            <span>Experience</span>
-            <span
-              className={`text-[10px] font-mono font-normal ${
-                activeSection === 'experience' ? 'text-neutral-600' : 'text-neutral-400'
-              }`}
-            >
-              [1+]
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection('skills')}
-            className={`cursor-pointer transition-colors ${
-              activeSection === 'skills'
-                ? 'text-black font-bold border-b-2 border-black pb-0.5'
-                : 'text-neutral-600 hover:text-black'
-            }`}
-          >
-            Skills
           </button>
         </nav>
 
@@ -493,9 +382,7 @@ export default function Home() {
           <nav className="flex flex-col gap-5 py-6">
             {[
               { label: 'Home', id: 'home', active: activeSection === 'home' },
-              { label: 'About', id: 'about', active: activeSection === 'about' },
-              { label: 'Experience', id: 'experience', count: '1+', active: activeSection === 'experience' },
-              { label: 'Skills', id: 'skills', active: activeSection === 'skills' }
+              { label: 'About', id: 'about', active: activeSection === 'about' }
             ].map((item) => (
               <button
                 key={item.label}
@@ -697,81 +584,6 @@ export default function Home() {
 
       {/* ================= SECTION 2: ABOUT ================= */}
       <AboutSection />
-
-      {/* ================= SECTION 3: EXPERIENCE ================= */}
-      <section
-        id="experience"
-        className="relative w-full min-h-[100dvh] bg-white flex flex-col items-start justify-start px-[4vw] pt-[clamp(88px,11.5vh,130px)] pb-[clamp(48px,8vh,96px)]"
-      >
-        <div className="w-full flex flex-col items-start">
-          {/* (1) The "Experience" Top Heading */}
-          <ExperienceHeading className="text-left w-full" />
-
-          {/* Main Row: Terminal on the left, Circle with Right Arrow on the right */}
-          <div className="w-full flex flex-col min-[900px]:flex-row items-center justify-between gap-6 min-[900px]:gap-12 mt-2">
-            {/* Left Column: Terminal & Captions */}
-            <div className="w-full max-w-[94vw] min-[900px]:max-w-[min(65vw,1120px)] flex flex-col items-start">
-              {/* (2) Caption Row */}
-              <div className="w-full flex flex-col min-[900px]:flex-row min-[900px]:items-center justify-between gap-1.5 pt-4 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider text-neutral-500">
-                    Interactive Terminal Emulator
-                  </span>
-                </div>
-                <span className="text-[11px] font-mono text-neutral-400">
-                  Hover 'Code Craft' to run whois
-                </span>
-              </div>
-
-              {/* (3) Terminal Window */}
-              <div className="w-full">
-                <TerminalWindow />
-              </div>
-
-              {/* Bottom helper text */}
-              <p className="text-[11px] sm:text-xs text-neutral-400 font-mono mt-4 text-left">
-                💡 Interactive simulation. Hover or tap{' '}
-                <span className="text-neutral-700 font-semibold underline underline-offset-2">
-                  Code Craft
-                </span>{' '}
-                to reveal the live whois metadata card.
-              </p>
-            </div>
-
-            {/* Right Column: CometDial Animation (redirects to Code Craft at 100%) */}
-            <div className="flex flex-col items-center justify-center min-[900px]:flex-1 self-center py-6 min-[900px]:py-0">
-              <CometDial
-                defaultValue={62}
-                min={0}
-                max={100}
-                step={1}
-                unit="%"
-                label="Code Craft Progress"
-                accent="#000000"
-                ink="#000000"
-                size={250}
-                sweep={320}
-                thickness={5}
-                speed={25}
-                tapBounce={0.2}
-                flickBounce={0.1}
-                momentum={1}
-                cometReach={180}
-                cometWidth={12}
-                onChange={handleDialRedirect}
-                onChangeEnd={handleDialRedirect}
-              />
-              <span className="text-[11px] font-mono text-neutral-400 mt-2 text-center select-none">
-                Turn to 100% to visit Code Craft ↗
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= 4. SKILLS SECTION ================= */}
-      <SkillsSection />
     </main>
   );
 }
