@@ -10,7 +10,6 @@ import { SKILL_GROUPS, toLogoItems } from '../data/skillsLogos';
 export const SHOW_FILTERS = false;
 export const HOVER_COLOR = false;
 export const LAYOUT = 'line';
-export const GALLERY_URL = '';
 
 /**
  * useLogoSize: computes responsive icon and tile sizes + gap
@@ -236,20 +235,6 @@ function SkillsContent({ className = '' }) {
         {/* 5. Hover Detail Line ("what I used it for") */}
         <HoverDetailLine hoverColor={HOVER_COLOR} />
       </div>
-
-      {/* 6. Optional Gallery Link if GALLERY_URL is defined and non-empty */}
-      {GALLERY_URL && (
-        <div className="w-full text-center shrink-0 mt-1">
-          <a
-            href={GALLERY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-mono text-xs text-[#6b7280] hover:text-black hover:underline transition-colors"
-          >
-            Explore my 3D gallery ↗
-          </a>
-        </div>
-      )}
     </section>
   );
 }
