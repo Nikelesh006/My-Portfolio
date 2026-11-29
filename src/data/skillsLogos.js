@@ -1,5 +1,6 @@
 import React from 'react';
 import { createElement } from 'react';
+import SkillTile from '../components/SkillTile';
 import {
   siJavascript,
   siPython,
@@ -42,92 +43,80 @@ function getContrastColor(hex) {
   return luminance > 0.85 ? '#111111' : `#${clean}`;
 }
 
-function createItem(icon, customTitle) {
+function createItem(icon, customTitle, category = 'backend') {
   return {
     title: customTitle || icon.title,
     color: getContrastColor(icon.hex),
-    path: icon.path
+    path: icon.path,
+    category
   };
 }
 
 /**
  * Helper to convert items array into LogoLoop items { node, title }
+ * Renders each item as <SkillTile item={item} iconSize={iconSize} hoverColor={hoverColor} />.
  */
-export function toLogoItems(items) {
+export function toLogoItems(items, iconSize = 48, hoverColor = false) {
   return items.map((item) => ({
     title: item.title,
-    node: createElement(
-      'svg',
-      {
-        viewBox: '0 0 24 24',
-        width: '100%',
-        height: '100%',
-        style: {
-          width: 'var(--logoloop-logoHeight, 1em)',
-          height: 'var(--logoloop-logoHeight, 1em)',
-          display: 'block'
-        },
-        fill: item.color,
-        role: 'img',
-        'aria-hidden': 'true'
-      },
-      createElement('path', { d: item.path })
-    )
+    node: createElement(SkillTile, { item, iconSize, hoverColor })
   }));
 }
 
 /**
- * SKILL_GROUPS: 3 distinct functional tiers
- * (This is the primary data structure for editing skills)
+ * SKILL_GROUPS: 3 distinct functional tiers (8 logos each)
  */
 export const SKILL_GROUPS = [
   {
-    id: 'build',
-    title: 'Languages & frameworks',
+    id: 'row-1',
+    title: 'Languages and frameworks',
+    ariaLabel: 'Languages and frameworks I work with',
     direction: 'left',
     speed: 60,
     items: [
-      createItem(siJavascript, 'JavaScript'),
-      // TypeScript: createItem(siTypescript, 'TypeScript'),
-      createItem(siPython, 'Python'),
-      createItem(siNodedotjs, 'Node.js'),
-      createItem(siExpress, 'Express'),
-      createItem(siFastify, 'Fastify'),
-      createItem(siFlask, 'Flask'),
-      createItem(siReact, 'React'),
-      createItem(siNextdotjs, 'Next.js')
+      createItem(siJavascript, 'JavaScript', 'backend'),
+      // TypeScript: createItem(siTypescript, 'TypeScript', 'backend'),
+      createItem(siPython, 'Python', 'backend'),
+      createItem(siNodedotjs, 'Node.js', 'backend'),
+      createItem(siExpress, 'Express', 'backend'),
+      createItem(siFastify, 'Fastify', 'backend'),
+      createItem(siFlask, 'Flask', 'backend'),
+      createItem(siReact, 'React', 'backend'),
+      createItem(siNextdotjs, 'Next.js', 'backend')
     ]
   },
   {
-    id: 'data',
-    title: 'Databases',
+    id: 'row-2',
+    title: 'Databases and infrastructure',
+    ariaLabel: 'Databases and infrastructure I work with',
     direction: 'right',
     speed: 54,
     items: [
-      createItem(siMongodb, 'MongoDB'),
-      createItem(siPostgresql, 'PostgreSQL'),
-      createItem(siMysql, 'MySQL'),
-      createItem(siRedis, 'Redis'),
-      createItem(siSupabase, 'Supabase'),
-      createItem(siPrisma, 'Prisma')
+      createItem(siMongodb, 'MongoDB', 'data'),
+      createItem(siPostgresql, 'PostgreSQL', 'data'),
+      createItem(siMysql, 'MySQL', 'data'),
+      createItem(siRedis, 'Redis', 'data'),
+      createItem(siSupabase, 'Supabase', 'data'),
+      createItem(siPrisma, 'Prisma', 'data'),
+      createItem(siDocker, 'Docker', 'devops'),
+      createItem(siKubernetes, 'Kubernetes', 'devops')
     ]
   },
   {
-    id: 'ship',
-    title: 'DevOps, tools & AI',
+    id: 'row-3',
+    title: 'DevOps, tools and AI',
+    ariaLabel: 'DevOps, tools and AI I work with',
     direction: 'left',
     speed: 66,
     items: [
-      createItem(siDocker, 'Docker'),
-      createItem(siKubernetes, 'Kubernetes'),
-      createItem(siJenkins, 'Jenkins'),
-      createItem(siCloudflare, 'Cloudflare'),
-      createItem(siSentry, 'Sentry'),
-      createItem(siPostman, 'Postman'),
-      createItem(siGit, 'Git'),
-      createItem(siGithub, 'GitHub'),
-      createItem(siHuggingface, 'Hugging Face'),
-      createItem(siOllama, 'Ollama')
+      createItem(siJenkins, 'Jenkins', 'devops'),
+      createItem(siCloudflare, 'Cloudflare', 'devops'),
+      createItem(siSentry, 'Sentry', 'devops'),
+      createItem(siPostman, 'Postman', 'devops'),
+      createItem(siGit, 'Git', 'devops'),
+      createItem(siGithub, 'GitHub', 'devops'),
+      createItem(siHuggingface, 'Hugging Face', 'ai'),
+      createItem(siOllama, 'Ollama', 'ai')
     ]
   }
 ];

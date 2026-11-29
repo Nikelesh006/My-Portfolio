@@ -389,26 +389,86 @@ body {
     height: auto !important;
     min-height: 100dvh !important;
     overflow: visible !important;
-    padding-bottom: 6vh !important;
+    padding-bottom: 3vh !important;
   }
   .skills-groups-wrapper {
-    gap: 4vh !important;
+    gap: 3vh !important;
     justify-content: flex-start !important;
     margin-top: 2vh !important;
   }
 }
 
-/* LogoLoop Node & SVG sizing */
-.logoloop__node {
-  width: var(--logoloop-logoHeight);
-  height: var(--logoloop-logoHeight);
+/* Scoped SkillTile & LogoLoop Styling */
+#skills .logoloop__node {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.logoloop__node svg {
-  width: 100%;
-  height: 100%;
+#skills .skill-tile {
+  background: #ffffff;
+  border: 1px solid #e6e8ec;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(10, 10, 10, 0.05);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+}
+
+#skills .skill-tile:focus-visible {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 2px;
+}
+
+#skills .skill-tile-accent-line {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+/* Active (centered focus) and Hovered states */
+#skills .logoloop__item[data-active] .skill-tile,
+#skills .skill-tile:hover {
+  border-color: rgba(10, 10, 10, 0.2);
+  box-shadow: 0 10px 28px rgba(10, 10, 10, 0.09);
+}
+
+#skills .logoloop__item[data-active] .skill-tile .skill-tile-name,
+#skills .skill-tile:hover .skill-tile-name {
+  color: #0a0a0a !important;
+}
+
+#skills .logoloop__item[data-active] .skill-tile .skill-tile-accent-line,
+#skills .skill-tile:hover .skill-tile-accent-line {
+  opacity: 1;
+}
+
+/* SVG default ink color: #111111 */
+#skills .skill-tile svg {
   display: block;
+  fill: #111111;
+  max-width: none;
+  flex: none;
+}
+
+/* Optional hover color if HOVER_COLOR is enabled */
+#skills.hover-color-enabled .logoloop__item[data-active] .skill-tile svg,
+#skills.hover-color-enabled .skill-tile:hover svg {
+  fill: var(--brand, #111111);
+}
+
+/* Dimmed state when category filter is active */
+#skills .skill-tile--dimmed {
+  opacity: 0.25 !important;
+  box-shadow: none !important;
+}
+
+#skills .skill-tile--dimmed .skill-tile-accent-line {
+  opacity: 0 !important;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  #skills .skill-tile,
+  #skills .skill-tile-accent-line,
+  #skills .hover-detail-content {
+    transition: none !important;
+  }
 }
