@@ -5,6 +5,7 @@ import GhostType from '../components/GhostType';
 import ColorRevealPhoto from '../components/ColorRevealPhoto';
 import FluxLines from '../components/FluxLines';
 import AboutSection from '../components/AboutSection';
+import SkillsSection from '../components/SkillsSection';
 import { playClickSound } from '../lib/navigation';
 import mePhoto from '../assets/me.png';
 
@@ -141,8 +142,14 @@ export default function Home() {
       setIsScrolled(scrollY > 80);
 
       const aboutEl = document.getElementById('about');
+      const skillsEl = document.getElementById('skills');
 
-      if (aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+      if (skillsEl && skillsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+        setActiveSection('skills');
+        if (window.location.hash !== '#skills') {
+          window.history.replaceState(null, '', '#skills');
+        }
+      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
         setActiveSection('about');
         if (window.location.hash !== '#about') {
           window.history.replaceState(null, '', '#about');
@@ -160,7 +167,7 @@ export default function Home() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Handle direct loads to /#about or corresponding paths
+  // Handle direct loads to /#about, /#skills or corresponding paths
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const path = window.location.pathname.toLowerCase();
@@ -168,9 +175,25 @@ export default function Home() {
 
     if (path === '/about' || path === '/about/') {
       window.history.replaceState(null, '', '/#about');
+    } else if (path === '/skills' || path === '/skills/') {
+      window.history.replaceState(null, '', '/#skills');
     }
 
-    if (hash === '#about' || path === '/about' || path === '/about/') {
+    if (hash === '#skills' || path === '/skills' || path === '/skills/') {
+      setActiveSection('skills');
+      const scrollToSkills = () => {
+        const el = document.getElementById('skills');
+        if (el) el.scrollIntoView({ behavior: 'auto' });
+      };
+      const t1 = setTimeout(scrollToSkills, 60);
+      const t2 = setTimeout(scrollToSkills, 250);
+      const t3 = setTimeout(scrollToSkills, 600);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        clearTimeout(t3);
+      };
+    } else if (hash === '#about' || path === '/about' || path === '/about/') {
       setActiveSection('about');
       const scrollToAbout = () => {
         const el = document.getElementById('about');
@@ -193,7 +216,10 @@ export default function Home() {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.toLowerCase();
-      if (hash === '#about') {
+      if (hash === '#skills') {
+        const el = document.getElementById('skills');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      } else if (hash === '#about') {
         const el = document.getElementById('about');
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       } else if (hash === '#home' || !hash) {
@@ -287,7 +313,7 @@ export default function Home() {
       {/* ================= 1. FIXED TOP NAVBAR ================= */}
       <header
         className={`fixed top-0 left-0 right-0 z-40 w-full px-4 sm:px-6 min-[900px]:px-[4vw] flex items-center justify-between transition-all duration-300 min-h-[clamp(60px,7.5vh,80px)] ${
-          isScrolled || activeSection === 'about'
+          isScrolled || activeSection === 'about' || activeSection === 'skills'
             ? 'bg-white/85 backdrop-blur-md border-b border-neutral-200/80 shadow-xs py-3 sm:py-3.5'
             : 'bg-transparent border-b border-transparent py-[clamp(16px,2.5vh,28px)]'
         }`}
@@ -327,6 +353,17 @@ export default function Home() {
             }`}
           >
             About
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('skills')}
+            className={`cursor-pointer transition-colors ${
+              activeSection === 'skills'
+                ? 'text-black font-bold border-b-2 border-black pb-0.5'
+                : 'text-neutral-600 hover:text-black'
+            }`}
+          >
+            Skills
           </button>
         </nav>
 
@@ -382,7 +419,8 @@ export default function Home() {
           <nav className="flex flex-col gap-5 py-6">
             {[
               { label: 'Home', id: 'home', active: activeSection === 'home' },
-              { label: 'About', id: 'about', active: activeSection === 'about' }
+              { label: 'About', id: 'about', active: activeSection === 'about' },
+              { label: 'Skills', id: 'skills', active: activeSection === 'skills' }
             ].map((item) => (
               <button
                 key={item.label}
@@ -584,6 +622,9 @@ export default function Home() {
 
       {/* ================= SECTION 2: ABOUT ================= */}
       <AboutSection />
+
+      {/* ================= SECTION 3: SKILLS ================= */}
+      <SkillsSection />
     </main>
   );
 }
