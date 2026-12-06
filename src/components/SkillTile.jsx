@@ -1,4 +1,5 @@
 import React, { memo } from 'react';
+import StarBorder from './StarBorder';
 import { useSkillsActions, useSkillCategory } from '../context/SkillsContext';
 import { getSkillDescription } from '../data/skillDescriptions';
 
@@ -20,10 +21,12 @@ const SkillTile = memo(function SkillTile({ item, iconSize = 48, hoverColor = fa
   };
 
   return (
-    <div
+    <StarBorder
+      as="div"
       role="group"
       tabIndex={0}
       aria-label={item.title}
+      data-light-brand={item.isLightBrand ? 'true' : undefined}
       onMouseEnter={handleActivate}
       onMouseLeave={deactivateTool}
       onPointerEnter={handleActivate}
@@ -31,7 +34,7 @@ const SkillTile = memo(function SkillTile({ item, iconSize = 48, hoverColor = fa
       onFocus={handleActivate}
       onBlur={deactivateTool}
       onClick={handleActivate}
-      className={`skill-tile relative flex flex-col items-center justify-center select-none cursor-pointer ${
+      className={`skill-tile flex flex-col items-center justify-center select-none cursor-pointer ${
         isDimmed ? 'skill-tile--dimmed' : ''
       }`}
       style={{
@@ -42,15 +45,22 @@ const SkillTile = memo(function SkillTile({ item, iconSize = 48, hoverColor = fa
         gap: 'clamp(6px, 1vh, 10px)',
         '--brand': item.color
       }}
+      color="#ffffff"
+      trailColor="#ffffff"
+      duration={4}
+      direction="clockwise"
+      stars={1}
+      trailLength={0.3}
+      thickness={1}
+      radius={18}
+      glow={0.6}
+      hover="lap"
+      sparkle={false}
+      clickPulse
+      backgroundColor="#ffffff"
+      borderColor="rgba(10, 10, 10, 0.08)"
+      textColor="#374151"
     >
-      {/* 2px top accent line (in #0a0a0a by default, or brand color if hoverColor=true) */}
-      <span
-        className="skill-tile-accent-line absolute top-0 left-0 right-0 h-[2px] rounded-t-[16px] pointer-events-none transition-opacity duration-200"
-        style={{
-          backgroundColor: hoverColor ? item.color : '#0a0a0a'
-        }}
-      />
-
       {/* SVG Icon: explicit pixel size = iconSize, single ink color #111111 */}
       <svg
         viewBox="0 0 24 24"
@@ -59,6 +69,7 @@ const SkillTile = memo(function SkillTile({ item, iconSize = 48, hoverColor = fa
         fill="#111111"
         role="img"
         aria-hidden="true"
+        className="relative z-[2] transition-[fill,filter] duration-300"
         style={{
           display: 'block',
           width: iconSize,
@@ -72,7 +83,7 @@ const SkillTile = memo(function SkillTile({ item, iconSize = 48, hoverColor = fa
 
       {/* Tool Name: max 1 line, nowrap, text-ellipsis */}
       <span
-        className="skill-tile-name font-medium tracking-tight whitespace-nowrap text-ellipsis overflow-hidden max-w-full transition-colors duration-200"
+        className="skill-tile-name relative z-[2] font-medium tracking-tight whitespace-nowrap text-ellipsis overflow-hidden max-w-full transition-colors duration-200"
         style={{
           fontSize: 'clamp(12px, 1.5vh, 15px)',
           color: '#374151'
@@ -80,7 +91,7 @@ const SkillTile = memo(function SkillTile({ item, iconSize = 48, hoverColor = fa
       >
         {item.title}
       </span>
-    </div>
+    </StarBorder>
   );
 });
 

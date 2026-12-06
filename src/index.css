@@ -368,6 +368,10 @@ body {
   }
 }
 
+/* ==========================================================================
+   Skills Section: StarBorder Badge Tiles, Responsive Layout & Active Toggle
+   ========================================================================== */
+
 /* Skills Section 1-Screen Framing */
 #skills {
   scroll-margin-top: 0px;
@@ -399,18 +403,31 @@ body {
 }
 
 /* Scoped SkillTile & LogoLoop Styling */
+#skills .skills-groups-wrapper,
+#skills .skills-loop-row {
+  overflow: visible !important;
+}
+
+#skills .logoloop {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
 #skills .logoloop__node {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
+/* SkillTile: Clean base surface with StarBorder integration */
 #skills .skill-tile {
   background: #ffffff;
-  border: 1px solid #e6e8ec;
-  border-radius: 16px;
-  box-shadow: 0 6px 20px rgba(10, 10, 10, 0.05);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(10, 10, 10, 0.05);
+  transform: translateY(0) scale(1);
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 250ms ease;
 }
 
 #skills .skill-tile:focus-visible {
@@ -418,40 +435,61 @@ body {
   outline-offset: 2px;
 }
 
-#skills .skill-tile-accent-line {
-  opacity: 0;
-  transition: opacity 200ms ease;
+/* Active State ("toggle": centered [data-active], hovered or keyboard-focused) */
+#skills .logoloop__item[data-active] .skill-tile,
+#skills .skill-tile:hover,
+#skills .skill-tile:focus-visible {
+  transform: translateY(-8px) scale(1.05);
+  z-index: 10;
 }
 
-/* Active (centered focus) and Hovered states */
-#skills .logoloop__item[data-active] .skill-tile,
-#skills .skill-tile:hover {
-  border-color: rgba(10, 10, 10, 0.2);
-  box-shadow: 0 10px 28px rgba(10, 10, 10, 0.09);
+/* Active State with HOVER_COLOR enabled */
+#skills.hover-color-enabled .logoloop__item[data-active] .skill-tile,
+#skills.hover-color-enabled .skill-tile:hover,
+#skills.hover-color-enabled .skill-tile:focus-visible {
+  box-shadow: 0 22px 44px color-mix(in srgb, var(--brand, rgba(10, 10, 10, 0.1)) 22%, rgba(30, 40, 80, 0.14));
+}
+
+/* Active State when HOVER_COLOR is false (monochrome mode) */
+#skills:not(.hover-color-enabled) .logoloop__item[data-active] .skill-tile,
+#skills:not(.hover-color-enabled) .skill-tile:hover,
+#skills:not(.hover-color-enabled) .skill-tile:focus-visible {
+  box-shadow: 0 22px 44px rgba(30, 40, 80, 0.14);
+}
+
+/* Typography Transitions */
+#skills .skill-tile .skill-tile-name {
+  color: #374151;
+  transition: color 200ms ease;
 }
 
 #skills .logoloop__item[data-active] .skill-tile .skill-tile-name,
-#skills .skill-tile:hover .skill-tile-name {
+#skills .skill-tile:hover .skill-tile-name,
+#skills .skill-tile:focus-visible .skill-tile-name {
   color: #0a0a0a !important;
-}
-
-#skills .logoloop__item[data-active] .skill-tile .skill-tile-accent-line,
-#skills .skill-tile:hover .skill-tile-accent-line {
-  opacity: 1;
 }
 
 /* SVG default ink color: #111111 */
 #skills .skill-tile svg {
   display: block;
   fill: #111111;
+  transition: fill 300ms ease;
   max-width: none;
   flex: none;
 }
 
-/* Optional hover color if HOVER_COLOR is enabled */
+/* Brand color when active in hover-color-enabled mode */
 #skills.hover-color-enabled .logoloop__item[data-active] .skill-tile svg,
-#skills.hover-color-enabled .skill-tile:hover svg {
+#skills.hover-color-enabled .skill-tile:hover svg,
+#skills.hover-color-enabled .skill-tile:focus-visible svg {
   fill: var(--brand, #111111);
+}
+
+/* High-luminance brand drop shadow */
+#skills.hover-color-enabled .logoloop__item[data-active] .skill-tile[data-light-brand="true"] svg,
+#skills.hover-color-enabled .skill-tile[data-light-brand="true"]:hover svg,
+#skills.hover-color-enabled .skill-tile[data-light-brand="true"]:focus-visible svg {
+  filter: drop-shadow(0 1px 0 rgba(10, 10, 10, 0.28));
 }
 
 /* Dimmed state when category filter is active */
@@ -460,15 +498,14 @@ body {
   box-shadow: none !important;
 }
 
-#skills .skill-tile--dimmed .skill-tile-accent-line {
-  opacity: 0 !important;
-}
-
 /* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
-  #skills .skill-tile,
-  #skills .skill-tile-accent-line,
+  #skills .skill-tile {
+    transition: none !important;
+    transform: none !important;
+  }
   #skills .hover-detail-content {
+    animation: none !important;
     transition: none !important;
   }
 }

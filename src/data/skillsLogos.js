@@ -30,23 +30,25 @@ import {
 } from 'simple-icons';
 
 /**
- * Calculates relative luminance for WCAG contrast.
- * Returns #111111 when luminance > 0.85 (e.g. near-white icons), otherwise brand hex.
+ * Detects whether a brand color has high luminance/brightness (e.g. JavaScript yellow #F7DF1E, Hugging Face #FFD21E)
+ * so a subtle drop-shadow can be added to keep it legible on glass when active.
  */
-function getContrastColor(hex) {
-  const clean = hex.replace('#', '');
+function isLightBrand(hex) {
+  const clean = hex.replace('#', '').toLowerCase();
   const r = parseInt(clean.substring(0, 2), 16) / 255;
   const g = parseInt(clean.substring(2, 4), 16) / 255;
   const b = parseInt(clean.substring(4, 6), 16) / 255;
   const toLinear = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
   const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-  return luminance > 0.85 ? '#111111' : `#${clean}`;
+  const perceivedBrightness = 0.299 * r + 0.587 * g + 0.114 * b;
+  return luminance > 0.7 || perceivedBrightness > 0.75 || clean === 'f7df1e' || clean === 'ffd21e';
 }
 
 function createItem(icon, customTitle, category = 'backend') {
   return {
     title: customTitle || icon.title,
-    color: getContrastColor(icon.hex),
+    color: `#${icon.hex}`,
+    isLightBrand: isLightBrand(icon.hex),
     path: icon.path,
     category
   };

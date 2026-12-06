@@ -8,7 +8,7 @@ import { SkillsProvider } from '../context/SkillsContext';
 import { SKILL_GROUPS, toLogoItems } from '../data/skillsLogos';
 
 export const SHOW_FILTERS = false;
-export const HOVER_COLOR = false;
+export const HOVER_COLOR = true;
 export const LAYOUT = 'line';
 
 /**
@@ -175,7 +175,7 @@ function SkillsContent({ className = '' }) {
     >
       {/* 1. Shared Display Heading */}
       <div
-        className="w-full shrink-0"
+        className="w-full shrink-0 relative z-[1]"
         style={{ marginBottom: 'clamp(8px, 2vh, 24px)' }}
       >
         <SectionHeading text="Skills" />
@@ -183,7 +183,7 @@ function SkillsContent({ className = '' }) {
 
       {/* 2. Optional Filter Chips row (only when SHOW_FILTERS = true) */}
       {SHOW_FILTERS && (
-        <div className="w-full shrink-0 mb-[1.5vh]">
+        <div className="w-full shrink-0 mb-[1.5vh] relative z-[1]">
           <FilterChips />
         </div>
       )}
@@ -197,15 +197,17 @@ function SkillsContent({ className = '' }) {
       </p>
 
       {/* 4. Three Functional LogoLoop Rows + Hover Detail Line in flex: 1 wrapper */}
-      <div className="w-full flex-1 min-h-0 flex flex-col justify-evenly skills-groups-wrapper">
+      <div className="w-full flex-1 min-h-0 flex flex-col justify-evenly skills-groups-wrapper relative z-[1]">
         {memoizedRows.map((group) => {
           const rowMinHeight = Math.round(tileHeight * 1.5);
           return (
             <div
               key={group.id}
-              className="w-full flex items-center justify-center skills-loop-row"
+              className="w-full flex items-center justify-center skills-loop-row relative z-[1]"
               style={{
-                minHeight: `${rowMinHeight}px`
+                minHeight: `${rowMinHeight}px`,
+                paddingTop: '14px',
+                paddingBottom: '22px'
               }}
             >
               <LogoLoop
