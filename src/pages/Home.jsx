@@ -6,6 +6,7 @@ import ColorRevealPhoto from '../components/ColorRevealPhoto';
 import FluxLines from '../components/FluxLines';
 import AboutSection from '../components/AboutSection';
 import SkillsSection from '../components/SkillsSection';
+import ProjectsSection from '../components/ProjectsSection';
 import { playClickSound } from '../lib/navigation';
 import mePhoto from '../assets/me.png';
 
@@ -143,8 +144,14 @@ export default function Home() {
 
       const aboutEl = document.getElementById('about');
       const skillsEl = document.getElementById('skills');
+      const projectsEl = document.getElementById('projects');
 
-      if (skillsEl && skillsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+      if (projectsEl && projectsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+        setActiveSection('projects');
+        if (window.location.hash !== '#projects') {
+          window.history.replaceState(null, '', '#projects');
+        }
+      } else if (skillsEl && skillsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
         setActiveSection('skills');
         if (window.location.hash !== '#skills') {
           window.history.replaceState(null, '', '#skills');
@@ -156,7 +163,12 @@ export default function Home() {
         }
       } else {
         setActiveSection('home');
-        if (window.location.hash === '#about' || window.location.hash === '#skills' || window.location.hash === '#experience') {
+        if (
+          window.location.hash === '#about' ||
+          window.location.hash === '#skills' ||
+          window.location.hash === '#projects' ||
+          window.location.hash === '#experience'
+        ) {
           window.history.replaceState(null, '', '#home');
         }
       }
@@ -177,9 +189,25 @@ export default function Home() {
       window.history.replaceState(null, '', '/#about');
     } else if (path === '/skills' || path === '/skills/') {
       window.history.replaceState(null, '', '/#skills');
+    } else if (path === '/projects' || path === '/projects/') {
+      window.history.replaceState(null, '', '/#projects');
     }
 
-    if (hash === '#skills' || path === '/skills' || path === '/skills/') {
+    if (hash === '#projects' || path === '/projects' || path === '/projects/') {
+      setActiveSection('projects');
+      const scrollToProjects = () => {
+        const el = document.getElementById('projects');
+        if (el) el.scrollIntoView({ behavior: 'auto' });
+      };
+      const t1 = setTimeout(scrollToProjects, 60);
+      const t2 = setTimeout(scrollToProjects, 250);
+      const t3 = setTimeout(scrollToProjects, 600);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        clearTimeout(t3);
+      };
+    } else if (hash === '#skills' || path === '/skills' || path === '/skills/') {
       setActiveSection('skills');
       const scrollToSkills = () => {
         const el = document.getElementById('skills');
@@ -216,7 +244,10 @@ export default function Home() {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.toLowerCase();
-      if (hash === '#skills') {
+      if (hash === '#projects') {
+        const el = document.getElementById('projects');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      } else if (hash === '#skills') {
         const el = document.getElementById('skills');
         if (el) el.scrollIntoView({ behavior: 'smooth' });
       } else if (hash === '#about') {
@@ -291,7 +322,7 @@ export default function Home() {
   ];
 
   return (
-    <main className="w-full min-h-screen bg-white flex flex-col items-center font-['Manrope',sans-serif] selection:bg-neutral-900 selection:text-white overflow-x-hidden relative">
+    <main className="w-full min-h-screen bg-white flex flex-col items-center font-['Manrope',sans-serif] selection:bg-neutral-900 selection:text-white overflow-x-clip relative">
       {/* Auth Error Notification Toast */}
       {authError && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[100] max-w-md w-[calc(100%-32px)] bg-neutral-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-neutral-700/80 flex items-center justify-between gap-3 text-xs sm:text-sm">
@@ -313,7 +344,7 @@ export default function Home() {
       {/* ================= 1. FIXED TOP NAVBAR ================= */}
       <header
         className={`fixed top-0 left-0 right-0 z-40 w-full px-4 sm:px-6 min-[900px]:px-[4vw] flex items-center justify-between transition-all duration-300 min-h-[clamp(60px,7.5vh,80px)] ${
-          isScrolled || activeSection === 'about' || activeSection === 'skills'
+          isScrolled || activeSection === 'about' || activeSection === 'skills' || activeSection === 'projects'
             ? 'bg-white/85 backdrop-blur-md border-b border-neutral-200/80 shadow-xs py-3 sm:py-3.5'
             : 'bg-transparent border-b border-transparent py-[clamp(16px,2.5vh,28px)]'
         }`}
@@ -364,6 +395,17 @@ export default function Home() {
             }`}
           >
             Skills
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('projects')}
+            className={`cursor-pointer transition-colors ${
+              activeSection === 'projects'
+                ? 'text-black font-bold border-b-2 border-black pb-0.5'
+                : 'text-neutral-600 hover:text-black'
+            }`}
+          >
+            Projects
           </button>
         </nav>
 
@@ -420,7 +462,8 @@ export default function Home() {
             {[
               { label: 'Home', id: 'home', active: activeSection === 'home' },
               { label: 'About', id: 'about', active: activeSection === 'about' },
-              { label: 'Skills', id: 'skills', active: activeSection === 'skills' }
+              { label: 'Skills', id: 'skills', active: activeSection === 'skills' },
+              { label: 'Projects', id: 'projects', active: activeSection === 'projects' }
             ].map((item) => (
               <button
                 key={item.label}
@@ -625,6 +668,9 @@ export default function Home() {
 
       {/* ================= SECTION 3: SKILLS ================= */}
       <SkillsSection />
+
+      {/* ================= SECTION 4: PROJECTS ================= */}
+      <ProjectsSection />
     </main>
   );
 }

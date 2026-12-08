@@ -53,7 +53,7 @@ const SkillTile = memo(function SkillTile({
       onFocus={handleActivate}
       onBlur={deactivateTool}
       onClick={handleActivate}
-      className={`skill-tile relative flex items-center justify-center select-none cursor-pointer ${
+      className={`skill-tile glass-surface relative flex items-center justify-center select-none cursor-pointer ${
         isSmoked ? 'skill-tile--smoked' : ''
       } ${isDimmed ? 'skill-tile--dimmed' : ''}`}
       style={{
