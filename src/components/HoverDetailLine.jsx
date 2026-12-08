@@ -17,14 +17,17 @@ export default function HoverDetailLine({ hoverColor = false, className = '' }) 
         <div className="hover-detail-content flex items-center justify-center flex-wrap gap-x-2 gap-y-1 text-[clamp(13px,1.4vh,15px)] leading-relaxed animate-fade-in">
           <span
             className="w-2.5 h-2.5 rounded-full shrink-0"
-            style={{ backgroundColor: hoverColor ? (activeTool.color || '#0a0a0a') : '#0a0a0a' }}
+            style={{
+              backgroundColor: hoverColor ? (activeTool.color || '#ffffff') : '#ffffff',
+              boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.35)'
+            }}
             aria-hidden="true"
           />
-          <span className="font-semibold text-[#0a0a0a]">{activeTool.name}</span>
-          <span className="text-[#6b7280]">— {activeTool.description}</span>
+          <span className="font-semibold text-white">{activeTool.name}</span>
+          <span className="text-[#a1a1aa]">— {activeTool.description}</span>
         </div>
       ) : (
-        <p className="hover-detail-default text-[clamp(13px,1.4vh,15px)] text-[#6b7280] font-normal tracking-wide">
+        <p className="hover-detail-default text-[clamp(13px,1.4vh,15px)] text-[#a1a1aa] font-normal tracking-wide">
           Hover a tool to see how I use it.
         </p>
       )}

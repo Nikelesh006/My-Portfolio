@@ -369,7 +369,7 @@ body {
 }
 
 /* ==========================================================================
-   Skills Section: StarBorder Badge Tiles, Responsive Layout & Active Toggle
+   Skills Section: Mirror Glass Badge Tiles, Reflection & Active Toggle
    ========================================================================== */
 
 /* Skills Section 1-Screen Framing */
@@ -377,6 +377,16 @@ body {
   scroll-margin-top: 0px;
   width: 100%;
   box-sizing: border-box;
+  background-color: #000000;
+  color: #ffffff;
+}
+
+#skills .about-display-word {
+  color: #ffffff;
+  background: linear-gradient(#ffffff 0% 42%, rgba(235, 238, 245, 0.85) 72%, rgba(165, 170, 185, 0.32) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 4px 16px rgba(255, 255, 255, 0.08));
 }
 
 @media (min-width: 900px) and (min-height: 700px) {
@@ -393,80 +403,193 @@ body {
     height: auto !important;
     min-height: 100dvh !important;
     overflow: visible !important;
-    padding-bottom: 3vh !important;
+    padding-bottom: 2vh !important;
   }
   .skills-groups-wrapper {
-    gap: 3vh !important;
-    justify-content: flex-start !important;
-    margin-top: 2vh !important;
+    gap: 0.5vh !important;
+    justify-content: space-evenly !important;
+    margin-top: 1vh !important;
   }
 }
 
-/* Scoped SkillTile & LogoLoop Styling */
+/* Scoped SkillTile & LogoLoop Overrides (LogoLoop.jsx/css untouched) */
 #skills .skills-groups-wrapper,
 #skills .skills-loop-row {
   overflow: visible !important;
 }
 
+#skills .skills-loop-row {
+  margin-block: clamp(-14px, -1.4vh, -6px);
+}
+
+#skills .skills-loop-row:nth-of-type(3) {
+  margin-bottom: clamp(-6px, -0.5vh, 0px);
+}
+
 #skills .logoloop {
-  overflow-x: clip !important;
-  overflow-y: visible !important;
+  padding-block: calc(var(--logoloop-pad, 0px) + clamp(26px, 4vh, 44px));
 }
 
 #skills .logoloop__node {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-/* SkillTile: Clean base surface with StarBorder integration */
+/* SkillTile: Clear Glass + Mirror Finish (Default) */
 #skills .skill-tile {
-  background: #ffffff;
-  border-radius: 18px;
-  box-shadow: 0 4px 16px rgba(10, 10, 10, 0.05);
+  --streak-x: 0%;
+  border-radius: 20px;
+  background-image:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.5) 16%, rgba(255, 255, 255, 0) 40%),
+    linear-gradient(115deg, transparent 0 40%, rgba(255, 255, 255, 0.6) 40% 45%, transparent 45% 54%, rgba(255, 255, 255, 0.32) 54% 57%, transparent 57%),
+    linear-gradient(180deg, rgba(232, 238, 255, 0.62) 0%, rgba(206, 216, 242, 0.38) 100%),
+    radial-gradient(120% 70% at 50% 118%, rgba(255, 255, 255, 0.7), transparent 62%);
+  background-size: 100% 100%, 140% 100%, 100% 100%, 100% 100%;
+  background-position: 0 0, 50% 0, 0 0, 0 0;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 0 0 1px rgba(10, 10, 10, 0.07),
+    0 14px 30px rgba(30, 40, 80, 0.12),
+    inset 0 1px 0 #fff,
+    inset 0 -14px 20px rgba(110, 125, 160, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35);
   transform: translateY(0) scale(1);
-  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 250ms ease;
+  transition:
+    transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 250ms ease,
+    background-position 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Luminous corner rim */
+#skills .skill-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 0;
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    #fff 0deg,
+    rgba(110, 125, 160, 0.34) 45deg,
+    rgba(110, 125, 160, 0.18) 95deg,
+    #fff 135deg,
+    rgba(110, 125, 160, 0.18) 205deg,
+    rgba(110, 125, 160, 0.34) 255deg,
+    #fff 315deg,
+    #fff 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Corner glints + diagonal mirror sweep layer */
+#skills .skill-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(115deg, transparent 0% 34%, rgba(255, 255, 255, 0.85) 50%, transparent 66% 100%),
+    radial-gradient(circle at 11% 9%, rgba(255, 255, 255, 1) 0, rgba(255, 255, 255, 0) 20%),
+    radial-gradient(circle at 91% 93%, rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0) 18%);
+  background-size: 220% 100%, 100% 100%, 100% 100%;
+  background-position: -120% 0, 0 0, 0 0;
+  background-repeat: no-repeat;
+}
+
+@keyframes skillMirrorSweep {
+  0% {
+    background-position: -120% 0, 0 0, 0 0;
+  }
+  100% {
+    background-position: 220% 0, 0 0, 0 0;
+  }
 }
 
 #skills .skill-tile:focus-visible {
-  outline: 2px solid #0a0a0a;
-  outline-offset: 2px;
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Mirror Reflection under each tile (Chromium / Safari) */
+@supports (-webkit-box-reflect: below 0) {
+  #skills .skill-tile {
+    -webkit-box-reflect: below 3px linear-gradient(to bottom, transparent 62%, rgba(255, 255, 255, 0.32));
+  }
+  #skills .skill-tile--smoked {
+    -webkit-box-reflect: below 3px linear-gradient(to bottom, transparent 62%, rgba(255, 255, 255, 0.22));
+  }
+}
+
+/* Fallback floor shadow when -webkit-box-reflect is unsupported (Firefox) */
+@supports not (-webkit-box-reflect: below 0) {
+  #skills .logoloop__node::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 4px);
+    transform: translateX(-50%);
+    width: 70%;
+    height: 14px;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(30, 40, 80, 0.14) 0%, transparent 72%);
+  }
+  #skills .logoloop__node:has(.skill-tile--smoked)::after {
+    background: radial-gradient(ellipse at center, rgba(10, 14, 30, 0.28) 0%, transparent 72%);
+  }
 }
 
 /* Active State ("toggle": centered [data-active], hovered or keyboard-focused) */
 #skills .logoloop__item[data-active] .skill-tile,
 #skills .skill-tile:hover,
 #skills .skill-tile:focus-visible {
+  --streak-x: 6%;
   transform: translateY(-8px) scale(1.05);
+  background-position: 0 0, calc(50% + var(--streak-x, 6%)) 0, 0 0, 0 0;
   z-index: 10;
 }
 
-/* Active State with HOVER_COLOR enabled */
-#skills.hover-color-enabled .logoloop__item[data-active] .skill-tile,
-#skills.hover-color-enabled .skill-tile:hover,
-#skills.hover-color-enabled .skill-tile:focus-visible {
-  box-shadow: 0 22px 44px color-mix(in srgb, var(--brand, rgba(10, 10, 10, 0.1)) 22%, rgba(30, 40, 80, 0.14));
+#skills .logoloop__item[data-active] .skill-tile::after,
+#skills .skill-tile:hover::after,
+#skills .skill-tile:focus-visible::after {
+  animation: skillMirrorSweep 700ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
 }
 
-/* Active State when HOVER_COLOR is false (monochrome mode) */
-#skills:not(.hover-color-enabled) .logoloop__item[data-active] .skill-tile,
-#skills:not(.hover-color-enabled) .skill-tile:hover,
-#skills:not(.hover-color-enabled) .skill-tile:focus-visible {
-  box-shadow: 0 22px 44px rgba(30, 40, 80, 0.14);
+/* Active Rim Shine & Soft Glass Glow (always in glass color, never logo brand color) */
+#skills .logoloop__item[data-active] .skill-tile::before,
+#skills .skill-tile:hover::before,
+#skills .skill-tile:focus-visible::before {
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    #ffffff 0deg,
+    rgba(110, 125, 160, 0.42) 45deg,
+    rgba(110, 125, 160, 0.22) 95deg,
+    #ffffff 135deg,
+    rgba(110, 125, 160, 0.22) 205deg,
+    rgba(110, 125, 160, 0.42) 255deg,
+    #ffffff 315deg,
+    #ffffff 360deg
+  );
 }
 
-/* Typography Transitions */
-#skills .skill-tile .skill-tile-name {
-  color: #374151;
-  transition: color 200ms ease;
-}
-
-#skills .logoloop__item[data-active] .skill-tile .skill-tile-name,
-#skills .skill-tile:hover .skill-tile-name,
-#skills .skill-tile:focus-visible .skill-tile-name {
-  color: #0a0a0a !important;
+#skills .logoloop__item[data-active] .skill-tile,
+#skills .skill-tile:hover,
+#skills .skill-tile:focus-visible {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.85),
+    0 14px 26px rgba(140, 160, 210, 0.24),
+    0 6px 14px rgba(30, 40, 80, 0.08),
+    inset 0 1px 0 #fff,
+    inset 0 -14px 20px rgba(110, 125, 160, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55);
 }
 
 /* SVG default ink color: #111111 */
@@ -478,18 +601,102 @@ body {
   flex: none;
 }
 
-/* Brand color when active in hover-color-enabled mode */
+/* Brand color when active in hover-color-enabled mode (SVG logo only) */
 #skills.hover-color-enabled .logoloop__item[data-active] .skill-tile svg,
 #skills.hover-color-enabled .skill-tile:hover svg,
 #skills.hover-color-enabled .skill-tile:focus-visible svg {
   fill: var(--brand, #111111);
 }
 
-/* High-luminance brand drop shadow */
+/* High-luminance brand drop shadow on clear glass */
 #skills.hover-color-enabled .logoloop__item[data-active] .skill-tile[data-light-brand="true"] svg,
 #skills.hover-color-enabled .skill-tile[data-light-brand="true"]:hover svg,
 #skills.hover-color-enabled .skill-tile[data-light-brand="true"]:focus-visible svg {
   filter: drop-shadow(0 1px 0 rgba(10, 10, 10, 0.28));
+}
+
+/* ==========================================================================
+   SMOKED GLASS OPTION (GLASS_STYLE = 'smoked')
+   ========================================================================== */
+#skills .skill-tile--smoked {
+  background-image:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.57) 0%, rgba(255, 255, 255, 0.30) 16%, rgba(255, 255, 255, 0) 40%),
+    linear-gradient(115deg, transparent 0 40%, rgba(255, 255, 255, 0.36) 40% 45%, transparent 45% 54%, rgba(255, 255, 255, 0.192) 54% 57%, transparent 57%),
+    linear-gradient(180deg, rgba(30, 36, 52, 0.88) 0%, rgba(14, 18, 30, 0.8) 100%),
+    radial-gradient(120% 70% at 50% 118%, rgba(255, 255, 255, 0.42), transparent 62%);
+  box-shadow:
+    0 0 0 1px rgba(10, 14, 30, 0.28),
+    0 14px 30px rgba(10, 14, 30, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -14px 20px rgba(10, 14, 30, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+#skills .skill-tile--smoked::before {
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    #fff 0deg,
+    rgba(255, 255, 255, 0.22) 45deg,
+    rgba(255, 255, 255, 0.22) 95deg,
+    #fff 135deg,
+    rgba(255, 255, 255, 0.22) 205deg,
+    rgba(255, 255, 255, 0.22) 255deg,
+    #fff 315deg,
+    #fff 360deg
+  );
+}
+
+#skills .skill-tile--smoked::after {
+  background-image:
+    linear-gradient(115deg, transparent 0% 34%, rgba(255, 255, 255, 0.51) 50%, transparent 66% 100%),
+    radial-gradient(circle at 11% 9%, rgba(255, 255, 255, 0.72) 0, rgba(255, 255, 255, 0) 20%),
+    radial-gradient(circle at 91% 93%, rgba(255, 255, 255, 0.65) 0, rgba(255, 255, 255, 0) 18%);
+}
+
+#skills .skill-tile--smoked svg {
+  fill: #f5f7fa;
+}
+
+#skills .logoloop__item[data-active] .skill-tile--smoked::before,
+#skills .skill-tile--smoked:hover::before,
+#skills .skill-tile--smoked:focus-visible::before {
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    #fff 0deg,
+    rgba(255, 255, 255, 0.34) 45deg,
+    rgba(255, 255, 255, 0.26) 95deg,
+    #fff 135deg,
+    rgba(255, 255, 255, 0.26) 205deg,
+    rgba(255, 255, 255, 0.34) 255deg,
+    #fff 315deg,
+    #fff 360deg
+  );
+}
+
+#skills .logoloop__item[data-active] .skill-tile--smoked,
+#skills .skill-tile--smoked:hover,
+#skills .skill-tile--smoked:focus-visible {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.32),
+    0 14px 26px rgba(10, 14, 30, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -14px 20px rgba(10, 14, 30, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+#skills.hover-color-enabled .logoloop__item[data-active] .skill-tile--smoked svg,
+#skills.hover-color-enabled .skill-tile--smoked:hover svg,
+#skills.hover-color-enabled .skill-tile--smoked:focus-visible svg {
+  fill: var(--brand, #ffffff);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.24));
+}
+
+/* Dark brands (luminance < 0.25) render #ffffff when active on smoked glass */
+#skills.hover-color-enabled .logoloop__item[data-active] .skill-tile--smoked[data-dark-brand="true"] svg,
+#skills.hover-color-enabled .skill-tile--smoked[data-dark-brand="true"]:hover svg,
+#skills.hover-color-enabled .skill-tile--smoked[data-dark-brand="true"]:focus-visible svg {
+  fill: #ffffff;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.24));
 }
 
 /* Dimmed state when category filter is active */
@@ -498,12 +705,20 @@ body {
   box-shadow: none !important;
 }
 
-/* Reduced motion accessibility */
+/* Reduced motion accessibility: no sweep, no lift transition, instant color swap; reflection stays */
 @media (prefers-reduced-motion: reduce) {
   #skills .skill-tile {
     transition: none !important;
+  }
+  #skills .logoloop__item[data-active] .skill-tile,
+  #skills .skill-tile:hover,
+  #skills .skill-tile:focus-visible {
     transform: none !important;
   }
+  #skills .skill-tile::after {
+    animation: none !important;
+  }
+  #skills .skill-tile svg,
   #skills .hover-detail-content {
     animation: none !important;
     transition: none !important;

@@ -13,8 +13,8 @@ export const LAYOUT = 'line';
 
 /**
  * useLogoSize: computes responsive icon and tile sizes + gap
- * - iconSize = clamp(round(window.innerHeight * 0.055), 36, 60)
- *   Under 640px wide: clamp(round(window.innerHeight * 0.045), 28, 36)
+ * - iconSize = clamp(round(window.innerHeight * 0.046), 36, 54)
+ *   Under 640px wide: clamp(round(window.innerHeight * 0.042), 28, 36)
  * - tileWidth = round(iconSize * 2.6)
  * - tileHeight = round(iconSize * 2.2)
  * - minGap = round(iconSize * 0.4)
@@ -26,9 +26,9 @@ export function useLogoSize() {
   const compute = () => {
     if (typeof window === 'undefined') {
       return {
-        iconSize: 50,
-        tileWidth: 130,
-        tileHeight: 110,
+        iconSize: 42,
+        tileWidth: 109,
+        tileHeight: 92,
         gap: 50
       };
     }
@@ -37,10 +37,10 @@ export function useLogoSize() {
     const n = 8;
     const iconSize =
       w < 640
-        ? Math.min(36, Math.max(28, Math.round(h * 0.045)))
-        : Math.min(60, Math.max(36, Math.round(h * 0.055)));
+        ? Math.min(34, Math.max(28, Math.round(h * 0.038)))
+        : Math.min(48, Math.max(36, Math.round(h * 0.045)));
 
-    const tileWidth = Math.round(iconSize * 2.6);
+    const tileWidth = Math.round(iconSize * 2.2);
     const tileHeight = Math.round(iconSize * 2.2);
 
     const minGap = Math.round(iconSize * 0.4);
@@ -118,7 +118,7 @@ function SkillsContent({ className = '' }) {
         });
 
         const titles = visibleIn80.map(
-          (it) => it.querySelector('.skill-tile-name')?.textContent?.trim() || it.textContent?.trim()
+          (it) => it.querySelector('.skill-tile')?.getAttribute('aria-label') || it.textContent?.trim()
         );
 
         const seen = new Set();
@@ -164,19 +164,19 @@ function SkillsContent({ className = '' }) {
   return (
     <section
       id="skills"
-      className={`skills-section-container relative w-full bg-white select-none overflow-hidden flex flex-col ${
+      className={`skills-section-container relative w-full bg-black text-white select-none overflow-hidden flex flex-col ${
         HOVER_COLOR ? 'hover-color-enabled' : ''
       } ${className}`}
       style={{
         scrollMarginTop: 0,
-        paddingTop: 'calc(var(--nav-h, 72px) + 2vh)',
-        paddingBottom: '3vh'
+        paddingTop: 'calc(var(--nav-h, 72px) + 1.5vh)',
+        paddingBottom: '2vh'
       }}
     >
       {/* 1. Shared Display Heading */}
       <div
         className="w-full shrink-0 relative z-[1]"
-        style={{ marginBottom: 'clamp(8px, 2vh, 24px)' }}
+        style={{ marginBottom: 'clamp(8px, 1.5vh, 18px)' }}
       >
         <SectionHeading text="Skills" />
       </div>
@@ -205,9 +205,7 @@ function SkillsContent({ className = '' }) {
               key={group.id}
               className="w-full flex items-center justify-center skills-loop-row relative z-[1]"
               style={{
-                minHeight: `${rowMinHeight}px`,
-                paddingTop: '14px',
-                paddingBottom: '22px'
+                minHeight: `${rowMinHeight}px`
               }}
             >
               <LogoLoop
