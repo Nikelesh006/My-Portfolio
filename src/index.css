@@ -360,8 +360,8 @@ body {
     overflow: visible !important;
     display: flex !important;
     flex-direction: column !important;
-    padding-top: calc(var(--nav-h, 72px) + 5vh) !important;
-    padding-bottom: 6vh !important;
+    padding-top: calc(var(--nav-h, 64px) + 2vh) !important;
+    padding-bottom: 3vh !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
     box-sizing: border-box !important;
@@ -428,6 +428,12 @@ body {
 
 #skills .logoloop {
   padding-block: calc(var(--logoloop-pad, 0px) + clamp(26px, 4vh, 44px));
+}
+
+@media (max-width: 639px) {
+  #skills .logoloop {
+    padding-block: calc(var(--logoloop-pad, 0px) + clamp(18px, 3vh, 28px));
+  }
 }
 
 #skills .logoloop__node {

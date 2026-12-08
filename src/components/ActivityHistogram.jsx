@@ -60,6 +60,10 @@ function formatMonth(monthStr) {
   return `${MONTH_NAMES[idx] || ''} ${year}`;
 }
 
+export const GITHUB_CONTRIBUTIONS_URL =
+  'https://github.com/Nikelesh006?tab=overview&from=2026-12-01&to=2026-12-06';
+export const GITHUB_AVATAR_URL = 'https://github.com/Nikelesh006.png?size=64';
+
 export default function ActivityHistogram({
   unit = 'contributions',
   className = ''
@@ -68,6 +72,14 @@ export default function ActivityHistogram({
   const barsContainerRef = useRef(null);
   const rafRef = useRef(null);
   const isDraggingRef = useRef(false);
+  const pointerDownPosRef = useRef({ x: 0, y: 0 });
+
+  // Preload GitHub profile avatar so hover indicator appears instantaneously
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const img = new window.Image();
+    img.src = GITHUB_AVATAR_URL;
+  }, []);
 
   // Responsive: under 640px show only the last 18 months
   const [isMobile, setIsMobile] = useState(false);
@@ -184,6 +196,7 @@ export default function ActivityHistogram({
 
   const handlePointerDown = (e) => {
     isDraggingRef.current = true;
+    pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
     const idx = getIndexFromPointer(e.clientX);
     if (idx !== -1) {
       setHoveredIndex(idx);
@@ -192,10 +205,16 @@ export default function ActivityHistogram({
   };
 
   const handlePointerUp = (e) => {
+    const wasDragging = isDraggingRef.current;
     isDraggingRef.current = false;
     const idx = getIndexFromPointer(e.clientX);
     if (idx !== -1) {
       setSelectedIndex(idx);
+      const dx = Math.abs(e.clientX - pointerDownPosRef.current.x);
+      const dy = Math.abs(e.clientY - pointerDownPosRef.current.y);
+      if (wasDragging && dx < 6 && dy < 6 && (e.pointerType !== 'mouse' || e.button === 0)) {
+        window.open(GITHUB_CONTRIBUTIONS_URL, '_blank', 'noopener,noreferrer');
+      }
     }
   };
 
@@ -226,6 +245,9 @@ export default function ActivityHistogram({
     } else if (e.key === 'End') {
       e.preventDefault();
       setSelectedIndex(data.length - 1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      window.open(GITHUB_CONTRIBUTIONS_URL, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -347,6 +369,27 @@ export default function ActivityHistogram({
                 key={item.month}
                 className="relative h-full flex items-end justify-center"
               >
+                {isHovered && (
+                  <div
+                    className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-20"
+                    style={{
+                      bottom: `calc(${targetScale * 100}% + 6px)`,
+                      transition: prefersReducedMotion
+                        ? 'none'
+                        : 'bottom 200ms cubic-bezier(0.2, 0, 0, 1)'
+                    }}
+                    aria-hidden="true"
+                  >
+                    <img
+                      src={GITHUB_AVATAR_URL}
+                      alt="Nikelesh006 GitHub profile"
+                      width={28}
+                      height={28}
+                      draggable={false}
+                      className="w-6 h-6 sm:w-7 sm:h-7 max-w-none rounded-full object-cover border border-black/15 shadow-sm bg-white block"
+                    />
+                  </div>
+                )}
                 <div
                   className="w-full rounded-t-[2px] will-change-transform"
                   style={{

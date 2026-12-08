@@ -28,7 +28,8 @@ export default function HoverDetailLine({ hoverColor = false, className = '' }) 
         </div>
       ) : (
         <p className="hover-detail-default text-[clamp(13px,1.4vh,15px)] text-[#a1a1aa] font-normal tracking-wide">
-          Hover a tool to see how I use it.
+          <span className="sm:hidden">Tap a tool to see how I use it.</span>
+          <span className="hidden sm:inline">Hover a tool to see how I use it.</span>
         </p>
       )}
     </div>

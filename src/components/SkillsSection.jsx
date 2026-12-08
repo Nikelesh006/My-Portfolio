@@ -27,27 +27,28 @@ export function useLogoSize() {
     if (typeof window === 'undefined') {
       return {
         iconSize: 42,
-        tileWidth: 109,
+        tileWidth: 92,
         tileHeight: 92,
-        gap: 50
+        gap: 50,
+        isMobile: false
       };
     }
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const isMobile = w < 640;
     const n = 8;
-    const iconSize =
-      w < 640
-        ? Math.min(34, Math.max(28, Math.round(h * 0.038)))
-        : Math.min(48, Math.max(36, Math.round(h * 0.045)));
+    const iconSize = isMobile
+      ? Math.min(34, Math.max(28, Math.round(h * 0.038)))
+      : Math.min(48, Math.max(36, Math.round(h * 0.045)));
 
     const tileWidth = Math.round(iconSize * 2.2);
     const tileHeight = Math.round(iconSize * 2.2);
 
-    const minGap = Math.round(iconSize * 0.4);
+    const minGap = isMobile ? Math.max(28, Math.round(iconSize * 0.9)) : Math.round(iconSize * 0.4);
     const targetCycle = w * 1.1;
     const gap = Math.max(minGap, Math.round(targetCycle / n - tileWidth));
 
-    return { iconSize, tileWidth, tileHeight, gap };
+    return { iconSize, tileWidth, tileHeight, gap, isMobile };
   };
 
   const [size, setSize] = useState(compute);
@@ -72,7 +73,7 @@ export function useLogoSize() {
 }
 
 function SkillsContent({ className = '' }) {
-  const { iconSize, tileWidth, tileHeight, gap } = useLogoSize();
+  const { iconSize, tileWidth, tileHeight, gap, isMobile } = useLogoSize();
   const [fontCounter, setFontCounter] = useState(0);
 
   // Await document.fonts.ready and bump state counter so loops re-measure after final text dimensions
@@ -214,7 +215,7 @@ function SkillsContent({ className = '' }) {
                 logoHeight={tileHeight}
                 gap={gap}
                 direction={group.direction}
-                speed={group.speed}
+                speed={isMobile ? Math.round(group.speed * 0.55) : group.speed}
                 hoverSpeed={0}
                 focus={0.5}
                 scaleOnHover

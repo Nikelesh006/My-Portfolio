@@ -105,7 +105,7 @@ export default function AboutSection({ className = '' }) {
       />
 
       {/* 2. Top Centered Display Heading "ABOUT ME" (Child 1: flex: 0 0 auto) */}
-      <div className="w-full text-center relative z-10 shrink-0 mb-[2vh]">
+      <div className="w-full text-center relative z-10 shrink-0 mb-[1.2vh] sm:mb-[2vh]">
         <div className="inline-block relative">
           <div
             className="cursor-default select-none py-0.5 px-3 inline-block transition-transform duration-300 ease-out will-change-transform"
@@ -119,7 +119,7 @@ export default function AboutSection({ className = '' }) {
       </div>
 
       {/* 3. Text Block Wrapper (Child 2: flex: 1 1 auto, min-height: 0, centered vertically) */}
-      <div className="w-full max-w-[min(88vw,1280px)] mx-auto relative z-10 flex-1 min-h-0 flex flex-col justify-center text-left">
+      <div className="w-full max-w-[min(90vw,1280px)] sm:max-w-[min(88vw,1280px)] mx-auto relative z-10 flex-1 min-h-0 flex flex-col justify-center text-left py-2 sm:py-0">
         <div
           className="transition-transform duration-300 ease-out will-change-transform"
           style={{
@@ -127,20 +127,20 @@ export default function AboutSection({ className = '' }) {
           }}
         >
           {/* Greeting */}
-          <div className="mb-[clamp(10px,2vh,22px)]">
-            <h3 className="text-[clamp(26px,4.4vh,52px)] font-bold text-black tracking-tight leading-snug">
+          <div className="mb-2 sm:mb-[clamp(10px,2vh,22px)]">
+            <h3 className="text-[clamp(22px,5.8vw,28px)] sm:text-[clamp(26px,4.4vh,52px)] font-bold text-black tracking-tight leading-snug">
               Hi, I'm Nikelesh.
             </h3>
           </div>
 
           {/* Copy Paragraphs */}
-          <div className="space-y-[clamp(14px,2.6vh,28px)] text-[clamp(18px,3.2vh,34px)] leading-[1.4] font-medium tracking-tight">
+          <div className="space-y-3 sm:space-y-[clamp(14px,2.6vh,28px)] text-[clamp(15px,3.9vw,19px)] sm:text-[clamp(18px,3.2vh,34px)] leading-[1.42] sm:leading-[1.4] font-medium tracking-tight">
             {/* Paragraph 1 */}
-            <p className="py-0.5 sm:py-0">
+            <p className="py-0">
               {BC.map((item, idx) => (
                 <span
                   key={idx}
-                  className={`inline-block mr-[0.28em] my-0.5 sm:my-0 transition-colors duration-200 ${
+                  className={`inline-block mr-[0.26em] sm:mr-[0.28em] transition-colors duration-200 ${
                     item.bold ? 'font-bold text-black' : 'font-normal text-neutral-500'
                   }`}
                 >
@@ -150,11 +150,11 @@ export default function AboutSection({ className = '' }) {
             </p>
 
             {/* Paragraph 2 */}
-            <p className="py-0.5 sm:py-0">
+            <p className="py-0">
               {VC.map((item, idx) => (
                 <span
                   key={idx}
-                  className={`inline-block mr-[0.28em] my-0.5 sm:my-0 transition-colors duration-200 ${
+                  className={`inline-block mr-[0.26em] sm:mr-[0.28em] transition-colors duration-200 ${
                     item.dim
                       ? 'font-normal text-neutral-400 hover:text-neutral-600'
                       : 'font-normal text-neutral-500'
@@ -165,7 +165,7 @@ export default function AboutSection({ className = '' }) {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-black font-bold underline underline-offset-8 decoration-neutral-300 hover:decoration-black hover:text-black transition-colors cursor-pointer"
+                      className="text-black font-bold underline underline-offset-4 sm:underline-offset-8 decoration-neutral-300 hover:decoration-black hover:text-black transition-colors cursor-pointer"
                     >
                       {item.text}
                     </a>
@@ -180,7 +180,7 @@ export default function AboutSection({ className = '' }) {
       </div>
 
       {/* 4. Histogram Block (Child 3: flex: 0 0 auto, anchored at bottom) */}
-      <div className="w-full max-w-[min(88vw,1280px)] mx-auto relative z-10 shrink-0 mt-auto">
+      <div className="w-full max-w-[min(90vw,1280px)] sm:max-w-[min(88vw,1280px)] mx-auto relative z-10 shrink-0 mt-auto pt-3 sm:pt-0">
         <ActivityHistogram />
       </div>
     </section>
