@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, ArrowUpRight, Code2 } from 'lucide-react';
+import ProjectImage from './ProjectImage';
+import { renderRich } from '../utils/renderRich';
 
 export default function ProjectDetailsDrawer({ project, onClose, returnFocusRef }) {
   const closeBtnRef = useRef(null);
@@ -108,8 +110,24 @@ export default function ProjectDetailsDrawer({ project, onClose, returnFocusRef 
             </button>
           </div>
 
-          {/* Summary */}
-          <p className="text-[15px] leading-relaxed text-[#a3abbd]">{project.summary}</p>
+          {/* Fitted 16:10 Project Image */}
+          <div className="w-full aspect-[16/10] shrink-0">
+            <ProjectImage
+              src={project.image}
+              alt={`${project.title} project screenshot`}
+              title={project.title}
+              accent={project.accent}
+              focus={project.focus || 'center top'}
+              fit={project.fit || 'auto'}
+              eager
+              roundedClass="rounded-[14px]"
+            />
+          </div>
+
+          {/* Summary (About-style rich text) */}
+          <p className="text-[15px] leading-[1.45] font-normal tracking-tight text-white/[0.62]">
+            {renderRich(project.summary)}
+          </p>
 
           {/* Details List */}
           {project.details?.length > 0 && (
@@ -117,7 +135,7 @@ export default function ProjectDetailsDrawer({ project, onClose, returnFocusRef 
               <h4 className="font-mono text-xs uppercase tracking-wider text-[#a3abbd] mb-3">
                 Highlights
               </h4>
-              <ul className="space-y-2.5 text-sm text-[#dfe3ee] leading-relaxed">
+              <ul className="space-y-2.5 text-[15px] font-normal tracking-tight text-white/[0.62] leading-[1.45]">
                 {project.details.map((detail, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span
@@ -125,7 +143,7 @@ export default function ProjectDetailsDrawer({ project, onClose, returnFocusRef 
                       style={{ backgroundColor: project.accent }}
                       aria-hidden="true"
                     />
-                    <span>{detail}</span>
+                    <span>{renderRich(detail)}</span>
                   </li>
                 ))}
               </ul>

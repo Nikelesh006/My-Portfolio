@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import ProjectCard from './ProjectCard';
 import ProjectDetailsDrawer from './ProjectDetailsDrawer';
+import DepthText from './DepthText';
+import StarBorder from './StarBorder';
 import { PROJECTS } from '../data/projects';
 
 export const THEME = {
@@ -20,97 +22,133 @@ export const SIDE = 26; // vw
 export const TILT = 16; // deg
 export const CARD_W = 'clamp(320px, 46vw, 760px)';
 
-const CLOSING_LINES = [
-  ['Coding', 'the', 'logic,'],
-  ['animating', 'the', 'vision']
-];
-const ACCENT_WORDS = new Set(['logic,', 'vision']);
-
-function ClosingPanel({ wrapRef, alwaysVisible = false }) {
-  const countStr = String(PROJECTS.length).padStart(2, '0');
-  let wordIndex = 0;
-
-  const renderLines = (isBack) =>
-    CLOSING_LINES.map((line, lineIdx) => (
-      <span key={lineIdx} className="block">
-        {line.map((word) => {
-          const idx = wordIndex++;
-          const isAccent = ACCENT_WORDS.has(word);
-          return (
-            <span
-              key={`${lineIdx}-${idx}`}
-              className={`projects-closing-word ${
-                isBack
-                  ? 'projects-closing-word--back'
-                  : isAccent
-                    ? 'projects-closing-word--front projects-closing-word--accent'
-                    : 'projects-closing-word--front'
-              }`}
-              style={{ '--word-i': idx }}
-            >
-              {word}
-            </span>
-          );
-        })}
-      </span>
-    ));
-
-  // Reset counter so front layer gets identical --word-i delays
-  wordIndex = 0;
-  const backMarkup = renderLines(true);
-  wordIndex = 0;
-  const frontMarkup = renderLines(false);
-
+function ClosingPanel({
+  wrapRef,
+  textRef,
+  imgRef,
+  onPrev,
+  onNext,
+  alwaysVisible = false
+}) {
   return (
     <div
       ref={wrapRef}
       data-closing-active={alwaysVisible ? 'true' : 'false'}
-      className="projects-closing-panel flex flex-col items-center justify-center text-center px-4"
+      className={`projects-closing-panel relative w-full h-full flex items-center justify-center px-4 ${
+        alwaysVisible ? 'flex-col md:flex-row gap-8 md:gap-12' : ''
+      }`}
     >
-      {/* a. Selected Work label */}
       <div
-        className="projects-closing-label flex items-center justify-center gap-3 font-mono text-[12px] sm:text-[13px] tracking-[0.12em] uppercase mb-5"
-        style={{ color: THEME.muted }}
+        ref={textRef}
+        aria-label="Coding the logic, animating the vision"
+        className={`flex flex-col items-center justify-center gap-1 sm:gap-2 max-w-[92vw] ${
+          alwaysVisible ? 'md:items-start' : ''
+        }`}
+        style={alwaysVisible ? undefined : { willChange: 'transform' }}
       >
-        <span className="w-[28px] h-[1px]" style={{ backgroundColor: THEME.line }} aria-hidden="true" />
-        <span>SELECTED WORK · {countStr} PROJECTS</span>
-        <span className="w-[28px] h-[1px]" style={{ backgroundColor: THEME.line }} aria-hidden="true" />
+        <DepthText
+          text="Coding the logic,"
+          layers={34}
+          depth={2.4}
+          faceColor="#ffffff"
+          depthColor="#7c3aed"
+          hoverPush={0.5}
+          tilt={7.5}
+          pointerTracking
+          autoOrbit
+          orbitSpeed={0.35}
+          fontSize="clamp(2rem, min(5.2vw, 7vh), 4.75rem)"
+          fontWeight={900}
+          shadow
+          intro
+        />
+        <DepthText
+          text="animating the vision"
+          layers={34}
+          depth={2.4}
+          faceColor="#ffffff"
+          depthColor="#7c3aed"
+          hoverPush={0.5}
+          tilt={7.5}
+          pointerTracking
+          autoOrbit
+          orbitSpeed={0.35}
+          fontSize="clamp(2rem, min(5.2vw, 7vh), 4.75rem)"
+          fontWeight={900}
+          shadow
+          intro
+        />
+
+        {/* Left & Right arrow controls below the closing text */}
+        <div className="mt-6 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={onPrev}
+            aria-label="Previous"
+            className="w-11 h-11 rounded-full border border-white/25 bg-white/[0.06] text-white flex items-center justify-center hover:bg-white/15 hover:border-white/45 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            aria-label="Next"
+            className="w-11 h-11 rounded-full border border-white/25 bg-white/[0.06] text-white flex items-center justify-center hover:bg-white/15 hover:border-white/45 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+          >
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
-      {/* b & c. Two-layer extruded 3D sentence */}
-      <p
-        aria-label="Coding the logic, animating the vision"
-        className="projects-closing-sentence relative max-w-[92vw] m-0"
+      {/* Cutout portrait revealed on the right as the closing text shifts left */}
+      <div
+        ref={imgRef}
+        className={
+          alwaysVisible
+            ? 'flex items-center justify-center shrink-0'
+            : 'absolute right-[6vw] lg:right-[9vw] top-1/2 flex items-center justify-center pointer-events-auto opacity-0'
+        }
+        style={
+          alwaysVisible
+            ? undefined
+            : { willChange: 'transform, opacity', transform: 'translate3d(70px, -50%, 0)' }
+        }
       >
-        <span aria-hidden="true" className="projects-closing-layer projects-closing-layer--back">
-          {backMarkup}
-        </span>
-        <span aria-hidden="true" className="projects-closing-layer projects-closing-layer--front">
-          {frontMarkup}
-        </span>
-      </p>
-
-      {/* e. Two CTA pill buttons */}
-      <div className="projects-closing-actions mt-[28px] flex flex-wrap items-center justify-center gap-3.5">
-        <a
-          href="https://github.com/Nikelesh006"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors hover:bg-white/10"
-          style={{
-            border: '1px solid rgba(255, 255, 255, 0.3)',
-            color: THEME.text
-          }}
+        <StarBorder
+          as="div"
+          color="#ffffff"
+          trailColor="#ffffff"
+          duration={4}
+          direction="clockwise"
+          stars={2}
+          trailLength={0.35}
+          thickness={1.5}
+          radius={24}
+          glow={0.85}
+          sparkle
+          hover="brighten"
+          clickPulse
+          theme="dark"
+          backgroundColor="#05060a"
+          borderColor="rgba(255, 255, 255, 0.16)"
+          className="px-3 pt-3 pb-0 sm:px-4 sm:pt-4 sm:pb-0 flex items-end justify-center"
         >
-          <span>View GitHub</span>
-          <ArrowUpRight className="w-4 h-4" />
-        </a>
-        <a
-          href="mailto:nikelesh2006@gmail.com"
-          className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-white text-[#05060a] text-sm font-semibold hover:bg-neutral-200 transition-colors"
-        >
-          Let's talk
-        </a>
+          <img
+            src="/projects/dhoni.png"
+            alt="MS Dhoni"
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className={
+              alwaysVisible
+                ? 'max-h-[40vh] md:max-h-[48vh] w-auto object-contain select-none block'
+                : 'max-h-[56vh] w-auto max-w-[32vw] object-contain select-none block'
+            }
+            style={{
+              filter: 'drop-shadow(0 18px 36px rgba(0, 0, 0, 0.78))'
+            }}
+          />
+        </StarBorder>
       </div>
     </div>
   );
@@ -165,6 +203,8 @@ export default function ProjectsSection({ className = '' }) {
   const [selectedProject, setSelectedProject] = useState(null);
   const openerRef = useRef(null);
   const quoteWrapRef = useRef(null);
+  const closingTextRef = useRef(null);
+  const closingImgRef = useRef(null);
 
   const trackRef = useRef(null);
   const stageRef = useRef(null);
@@ -211,6 +251,43 @@ export default function ProjectsSection({ className = '' }) {
       behavior: reducedMotion ? 'auto' : 'smooth'
     });
   }, [reducedMotion]);
+
+  const scrollToClosingStage = useCallback(
+    (direction) => {
+      const track = trackRef.current;
+      if (!track) {
+        if (direction === 'prev') {
+          const lastCard = listCardRefs.current[PROJECTS.length - 1];
+          lastCard?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+        } else {
+          closingImgRef.current?.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+            block: 'center'
+          });
+        }
+        return;
+      }
+
+      const vh = window.innerHeight || 900;
+      const trackTop = track.getBoundingClientRect().top + window.scrollY;
+      const maxScroll = Math.max(1, (track.offsetHeight || (PROJECTS.length + 2) * vh) - vh);
+      const currentP = clamp(window.scrollY - trackTop, 0, maxScroll) / (vh * 0.9);
+
+      let targetP;
+      if (direction === 'prev') {
+        targetP = currentP > PROJECTS.length + 0.15 ? PROJECTS.length - 0.15 : PROJECTS.length - 1;
+      } else {
+        targetP = PROJECTS.length + 0.95;
+      }
+
+      const targetY = trackTop + clamp(targetP * (vh * 0.9), 0, maxScroll);
+      window.scrollTo({
+        top: targetY,
+        behavior: reducedMotion ? 'auto' : 'smooth'
+      });
+    },
+    [reducedMotion]
+  );
 
   const handleKeyDown = useCallback(
     (e) => {
@@ -350,13 +427,23 @@ export default function ProjectsSection({ className = '' }) {
 
       activeIdxRef.current = nearestIdx;
 
-      // Update mini counter, closing panel entrance & progress rail dots without React re-render
+      // Update mini counter, closing panel entrance & scroll-driven text->left + image->right reveal
       const closingActive = currentP >= PROJECTS.length - 0.35;
       const qOpacity = clamp((currentP - (PROJECTS.length - 0.55)) / 0.35, 0, 1);
       if (quoteWrapRef.current) {
         quoteWrapRef.current.style.opacity = qOpacity.toFixed(3);
         quoteWrapRef.current.style.pointerEvents = qOpacity > 0.2 ? 'auto' : 'none';
         quoteWrapRef.current.setAttribute('data-closing-active', closingActive ? 'true' : 'false');
+      }
+
+      const revealRaw = clamp((currentP - (PROJECTS.length + 0.05)) / 0.85, 0, 1);
+      const reveal = revealRaw * revealRaw * (3 - 2 * revealRaw);
+      if (closingTextRef.current) {
+        closingTextRef.current.style.transform = `translate3d(${(-reveal * 18).toFixed(2)}vw, 0, 0) scale(${(1 - reveal * 0.14).toFixed(3)})`;
+      }
+      if (closingImgRef.current) {
+        closingImgRef.current.style.opacity = reveal.toFixed(3);
+        closingImgRef.current.style.transform = `translate3d(${((1 - reveal) * 70).toFixed(1)}px, calc(-50% + ${((1 - reveal) * 24).toFixed(1)}px), 0) scale(${(0.92 + reveal * 0.08).toFixed(3)})`;
       }
 
       if (counterRef.current) {
@@ -513,7 +600,7 @@ export default function ProjectsSection({ className = '' }) {
         /* ================= 3D SCROLL-DRIVEN CORRIDOR ================= */
         <div
           ref={trackRef}
-          style={{ height: `${(PROJECTS.length + 1) * 100}vh` }}
+          style={{ height: `${(PROJECTS.length + 2) * 100}vh` }}
           className="relative w-full"
         >
           <div
@@ -566,7 +653,12 @@ export default function ProjectsSection({ className = '' }) {
                 className="projects-closing-overlay absolute inset-0 z-20 flex items-center justify-center opacity-0 pointer-events-none"
                 style={{ paddingBottom: '4vh' }}
               >
-                <ClosingPanel />
+                <ClosingPanel
+                  textRef={closingTextRef}
+                  imgRef={closingImgRef}
+                  onPrev={() => scrollToClosingStage('prev')}
+                  onNext={() => scrollToClosingStage('next')}
+                />
               </div>
             </div>
 
@@ -634,7 +726,12 @@ export default function ProjectsSection({ className = '' }) {
           </div>
 
           <div className="mt-14 sm:mt-16 mb-4 py-4">
-            <ClosingPanel alwaysVisible />
+            <ClosingPanel
+              alwaysVisible
+              imgRef={closingImgRef}
+              onPrev={() => scrollToClosingStage('prev')}
+              onNext={() => scrollToClosingStage('next')}
+            />
           </div>
         </div>
       )}

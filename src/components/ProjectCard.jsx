@@ -1,5 +1,6 @@
-import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import ProjectImage from './ProjectImage';
+import { renderRichWords } from '../utils/renderRich';
 
 function getDomainLabel(liveUrl) {
   if (!liveUrl) return 'private project';
@@ -25,15 +26,15 @@ export default function ProjectCard({
   className = '',
   isListMode = false
 }) {
-  const [imgFailed, setImgFailed] = useState(false);
-
   const indexStr = String(index + 1).padStart(2, '0');
   const totalStr = String(total).padStart(2, '0');
   const domainLabel = getDomainLabel(project.links?.live);
+  const titleId = `project-card-title-${project.id}`;
 
   return (
     <article
       ref={cardRef}
+      aria-labelledby={titleId}
       style={{
         '--accent': project.accent,
         ...style
@@ -44,7 +45,7 @@ export default function ProjectCard({
       onMouseLeave={onTiltLeave ? () => onTiltLeave(index) : undefined}
       className={`project-card glass-surface select-none ${className}`}
     >
-      {/* Top 2px lighting line */}
+      {/* Top 2px uniform cool-white lighting line */}
       <span
         className="absolute top-0 left-[22px] right-[22px] h-[2px] rounded-b-full pointer-events-none z-[2]"
         style={{ backgroundColor: 'rgba(255, 255, 255, 0.55)' }}
@@ -80,98 +81,81 @@ export default function ProjectCard({
           </div>
 
           <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#0a0d18]">
-            {!imgFailed && project.image ? (
-              <img
-                src={project.image}
-                alt={`${project.title} preview`}
-                loading={index < 2 ? 'eager' : 'lazy'}
-                decoding="async"
-                onError={() => setImgFailed(true)}
-                className="w-full h-full object-cover block"
-              />
-            ) : (
-              <div
-                className="w-full h-full flex items-center justify-center relative"
-                style={{
-                  background: `linear-gradient(135deg, ${project.accent} 0%, color-mix(in srgb, ${project.accent} 30%, #05060a) 100%)`
-                }}
-              >
-                <span
-                  className="font-bold tracking-tight text-white/60 select-none"
-                  style={{ fontSize: 'clamp(48px, 6vw, 88px)' }}
-                  aria-hidden="true"
-                >
-                  {project.title.charAt(0).toUpperCase()}
-                </span>
-              </div>
-            )}
+            <ProjectImage
+              src={project.image}
+              alt={`${project.title} project screenshot`}
+              title={project.title}
+              accent={project.accent}
+              focus={project.focus || 'center top'}
+              fit="cover"
+              eager={index < 2}
+              roundedClass="rounded-none"
+              showBorder={false}
+            />
           </div>
         </div>
 
-        {/* Metadata + Content */}
-        <div className="px-1.5 pb-1 flex flex-col gap-1.5 sm:gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[12px] uppercase tracking-wider text-[#a3abbd] truncate">
-              {project.kind}
-            </span>
-            <span
-              className="font-mono text-[12px] font-semibold shrink-0"
-              style={{ color: project.accent }}
-            >
-              {indexStr} / {totalStr}
-            </span>
-          </div>
+        {/* Meta row: kind label + index */}
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span className="font-mono text-[11px] sm:text-xs uppercase tracking-wider text-[#a3abbd] truncate">
+            {project.kind}
+          </span>
+          <span className="font-mono text-[11px] sm:text-xs font-medium shrink-0 text-[#d4d8e2]">
+            {indexStr} / {totalStr}
+          </span>
+        </div>
 
-          <h3
-            className="font-bold tracking-tight text-[#f4f5f8] leading-tight"
-            style={{ fontSize: 'clamp(22px, 2.6vw, 38px)' }}
-          >
-            {project.title}
-          </h3>
+        {/* Title */}
+        <h3
+          id={titleId}
+          className="px-1 font-bold tracking-tight text-[#f4f5f8] leading-tight"
+          style={{ fontSize: 'clamp(20px, 2.2vw, 34px)' }}
+        >
+          {project.title}
+        </h3>
 
-          <p className="text-[13.5px] sm:text-[15px] text-[#a3abbd] leading-snug line-clamp-2">
-            {project.summary}
-          </p>
+        {/* One-line summary */}
+        <p className="px-1 project-card-body">{renderRichWords(project.summary)}</p>
 
-          {project.tags?.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {project.tags.map((tag) => (
+        {/* Tag chips */}
+        {project.tags?.length > 0 && (
+          <div className="px-1 flex flex-wrap gap-1.5" aria-label="Technologies used">
+            {project.tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/[0.06] border border-white/[0.14] text-[#dfe3ee]"
+              >
                 <span
-                  key={tag}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.14] font-mono text-[12px] text-[#dfe3ee]"
-                >
-                  <span
-                    className="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={{ backgroundColor: project.accent }}
-                    aria-hidden="true"
-                  />
-                  <span>{tag}</span>
-                </span>
-              ))}
-            </div>
+                  className="w-1.5 h-1.5 rounded-full shrink-0 bg-white/70"
+                  aria-hidden="true"
+                />
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Action buttons */}
+        <div className="px-1 pt-1 flex items-center gap-2.5 flex-wrap">
+          {project.links?.live && (
+            <a
+              href={project.links.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:py-2 rounded-full bg-white text-[#05060a] text-xs sm:text-sm font-semibold hover:bg-neutral-200 transition-colors focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+            >
+              <span>View live</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
           )}
 
-          {/* Actions */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1.5">
-            {project.links?.live && (
-              <a
-                href={project.links.live}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:py-2 rounded-full bg-white text-[#05060a] text-xs sm:text-sm font-semibold hover:bg-neutral-200 transition-colors cursor-pointer"
-              >
-                <span>View live</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={(e) => onOpenDetails(project, e.currentTarget)}
-              className="inline-flex items-center justify-center px-4 py-1.5 sm:py-2 rounded-full border border-white/30 bg-transparent text-[#f4f5f8] text-xs sm:text-sm font-semibold hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              Details
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={(e) => onOpenDetails?.(project, e.currentTarget)}
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:py-2 rounded-full border border-white/30 text-[#f4f5f8] text-xs sm:text-sm font-medium hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+          >
+            Details
+          </button>
         </div>
       </div>
     </article>
