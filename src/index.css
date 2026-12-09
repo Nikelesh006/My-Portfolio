@@ -745,12 +745,48 @@ body {
 }
 
 /* ==========================================================================
-   Projects Section: 3D CSS Corridor, Glass Cards, Grid Floor & Details Panel
+   Navbar Dark Theme over Projects Section
+   ========================================================================== */
+header.portfolio-navbar[data-theme='dark'] {
+  background-color: rgba(8, 10, 18, 0.72) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+header.portfolio-navbar[data-theme='dark'] .navbar-logo {
+  color: #ffffff !important;
+}
+
+header.portfolio-navbar[data-theme='dark'] .navbar-link {
+  color: #cfd4e2 !important;
+}
+
+header.portfolio-navbar[data-theme='dark'] .navbar-link:hover,
+header.portfolio-navbar[data-theme='dark'] .navbar-link[data-active='true'] {
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+header.portfolio-navbar[data-theme='dark'] .navbar-cta {
+  background-color: #ffffff !important;
+  color: #05060a !important;
+}
+
+header.portfolio-navbar[data-theme='dark'] .navbar-cta:hover {
+  background-color: #e5e7eb !important;
+}
+
+header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Projects Section: 3D CSS Corridor, Dark Smoked Glass Cards & Closing Text
    ========================================================================== */
 #projects {
   scroll-margin-top: 0px;
   background-color: #000000;
-  color: #ffffff;
+  color: #f4f5f8;
 }
 
 #projects .projects-heading-wrap .about-display-word {
@@ -772,65 +808,181 @@ body {
   transform-style: preserve-3d;
 }
 
-/* Perspective Grid Floor receding to vanishing point */
-#projects .projects-grid-floor {
-  position: absolute;
-  left: -35%;
-  right: -35%;
-  bottom: -18vh;
-  height: 76vh;
-  transform-origin: 50% 0%;
-  transform: rotateX(72deg);
-  pointer-events: none;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.14) 0 1px,
-      transparent 1px 64px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.14) 0 1px,
-      transparent 1px 64px
-    );
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 35%, #000 18%, transparent 82%);
-  mask-image: radial-gradient(ellipse 75% 85% at 50% 35%, #000 18%, transparent 82%);
-}
-
-/* Project Glass Card extending .glass-surface */
+/* Dark Smoked Glass Project Card extending .glass-surface */
 #projects .project-card {
   --glass-radius: 22px;
   max-width: min(88vw, 76vh);
   background-image:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.5) 16%, rgba(255, 255, 255, 0) 40%),
-    linear-gradient(115deg, transparent 0 40%, rgba(255, 255, 255, 0.6) 40% 45%, transparent 45% 54%, rgba(255, 255, 255, 0.32) 54% 57%, transparent 57%),
-    linear-gradient(180deg, rgba(240, 244, 255, 0.9) 0%, rgba(224, 232, 250, 0.8) 100%),
-    radial-gradient(120% 70% at 50% 118%, rgba(255, 255, 255, 0.7), transparent 62%);
+    linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(115deg, transparent 0 42%, rgba(255, 255, 255, 0.1) 42% 46%, transparent 46%),
+    linear-gradient(180deg, rgba(20, 24, 38, 0.74) 0%, rgba(10, 13, 24, 0.62) 100%),
+    radial-gradient(120% 70% at 50% 118%, rgba(255, 255, 255, 0.08), transparent 62%);
+  background-size: 100% 100%, 140% 100%, 100% 100%, 100% 100%;
+  background-position: 0 0, 50% 0, 0 0, 0 0;
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.18),
-    0 24px 60px rgba(140, 160, 215, 0.18),
-    inset 0 1px 0 #fff,
-    inset 0 -14px 20px rgba(110, 125, 160, 0.16),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -14px 20px rgba(5, 6, 10, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-/* Top-left corner glint tinted with project's accent color */
+#projects .project-card::before {
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    rgba(255, 255, 255, 0.85) 0deg,
+    rgba(255, 255, 255, 0.16) 45deg,
+    rgba(255, 255, 255, 0.16) 95deg,
+    rgba(255, 255, 255, 0.85) 135deg,
+    rgba(255, 255, 255, 0.16) 205deg,
+    rgba(255, 255, 255, 0.16) 255deg,
+    rgba(255, 255, 255, 0.85) 315deg,
+    rgba(255, 255, 255, 0.85) 360deg
+  );
+}
+
 #projects .project-card::after {
+  background-image:
+    radial-gradient(circle at 11% 9%, rgba(255, 255, 255, 0.18) 0, rgba(255, 255, 255, 0) 22%),
+    radial-gradient(circle at 91% 93%, rgba(255, 255, 255, 0.18) 0, rgba(255, 255, 255, 0) 18%);
+}
+
+/* Active smoked card: uniform cool-white glass rim, corner glints & glow on pure black */
+#projects .project-card[data-active='true'] {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 28px 72px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -14px 20px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+#projects .project-card[data-active='true']::before {
+  background: conic-gradient(
+    from 90deg at 50% 50%,
+    rgba(255, 255, 255, 0.95) 0deg,
+    rgba(255, 255, 255, 0.22) 45deg,
+    rgba(255, 255, 255, 0.18) 95deg,
+    rgba(255, 255, 255, 0.95) 135deg,
+    rgba(255, 255, 255, 0.18) 205deg,
+    rgba(255, 255, 255, 0.22) 255deg,
+    rgba(255, 255, 255, 0.95) 315deg,
+    rgba(255, 255, 255, 0.95) 360deg
+  );
+}
+
+#projects .project-card[data-active='true']::after {
   background-image:
     radial-gradient(
       circle at 11% 9%,
-      color-mix(in srgb, var(--accent, #7c8cff) 34%, white) 0,
+      rgba(255, 255, 255, 0.32) 0,
       rgba(255, 255, 255, 0) 24%
     ),
-    radial-gradient(circle at 91% 93%, rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0) 18%);
+    radial-gradient(circle at 91% 93%, rgba(255, 255, 255, 0.24) 0, rgba(255, 255, 255, 0) 18%);
 }
 
 /* Reflection under active card in corridor */
 @supports (-webkit-box-reflect: below 0) {
   #projects .project-card[data-active='true'] {
-    -webkit-box-reflect: below 4px linear-gradient(to bottom, transparent 66%, rgba(255, 255, 255, 0.28));
+    -webkit-box-reflect: below 4px linear-gradient(to bottom, transparent 66%, rgba(255, 255, 255, 0.18));
   }
+}
+
+/* ==========================================================================
+   Closing Text Finale ("Coding the logic, animating the vision")
+   ========================================================================== */
+#projects .projects-closing-sentence {
+  font-family: 'Space Grotesk', 'Manrope', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  font-size: clamp(32px, min(5vw, 7vh), 92px);
+}
+
+#projects .projects-closing-layer {
+  display: block;
+}
+
+#projects .projects-closing-layer--back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  color: #6d5bd0;
+  text-shadow:
+    1px 1px 0 #6d5bd0,
+    2px 2px 0 #6554c3,
+    3px 3px 0 #5d4db6,
+    4px 4px 0 #5546aa,
+    5px 5px 0 #4d3f9d,
+    6px 6px 0 #453890,
+    7px 7px 0 #3d3183,
+    8px 8px 0 #352a76,
+    9px 9px 0 #2d2269,
+    10px 10px 0 #241a5c,
+    0 18px 50px rgba(139, 123, 255, 0.35);
+}
+
+#projects .projects-closing-layer--front {
+  position: relative;
+  z-index: 1;
+}
+
+#projects .projects-closing-word {
+  display: inline-block;
+  margin-inline: 0.14em;
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    transform 650ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--word-i, 0) * 70ms),
+    opacity 550ms ease calc(var(--word-i, 0) * 70ms);
+}
+
+#projects .projects-closing-word--front {
+  background-image:
+    linear-gradient(110deg, transparent 0% 42%, rgba(255, 255, 255, 0.35) 50%, transparent 58% 100%),
+    linear-gradient(180deg, #ffffff 0%, #ddd8ff 55%, #a99bff 100%);
+  background-size: 220% 100%, 100% 100%;
+  background-position: -120% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  animation: closingTextShine 7s ease-in-out infinite;
+}
+
+#projects .projects-closing-word--accent {
+  background-image:
+    linear-gradient(110deg, transparent 0% 42%, rgba(255, 255, 255, 0.35) 50%, transparent 58% 100%),
+    linear-gradient(90deg, #38bdf8, #8b7bff);
+}
+
+@keyframes closingTextShine {
+  0% {
+    background-position: -120% 0, 0 0;
+  }
+  100% {
+    background-position: 220% 0, 0 0;
+  }
+}
+
+#projects .projects-closing-label {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 450ms ease, transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#projects .projects-closing-actions {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 450ms ease 420ms, transform 450ms cubic-bezier(0.16, 1, 0.3, 1) 420ms;
+}
+
+#projects [data-closing-active='true'] .projects-closing-label,
+#projects [data-closing-active='true'] .projects-closing-word,
+#projects [data-closing-active='true'] .projects-closing-actions {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Fallback list card fade-up entrance */
@@ -855,6 +1007,16 @@ body {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+  #projects .projects-closing-label,
+  #projects .projects-closing-word,
+  #projects .projects-closing-actions {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  #projects .projects-closing-word--front {
+    animation: none !important;
   }
   .project-details-drawer {
     transition: none !important;

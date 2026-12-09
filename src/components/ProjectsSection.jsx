@@ -1,14 +1,120 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import ProjectCard from './ProjectCard';
 import ProjectDetailsDrawer from './ProjectDetailsDrawer';
 import { PROJECTS } from '../data/projects';
+
+export const THEME = {
+  bg: '#000000',
+  text: '#f4f5f8',
+  muted: '#a3abbd',
+  violet: '#8b7bff',
+  cyan: '#38bdf8',
+  line: 'rgba(255,255,255,0.14)'
+};
 
 // 3D Corridor layout constants
 export const DEPTH = 760;
 export const SIDE = 26; // vw
 export const TILT = 16; // deg
 export const CARD_W = 'clamp(320px, 46vw, 760px)';
+
+const CLOSING_LINES = [
+  ['Coding', 'the', 'logic,'],
+  ['animating', 'the', 'vision']
+];
+const ACCENT_WORDS = new Set(['logic,', 'vision']);
+
+function ClosingPanel({ wrapRef, alwaysVisible = false }) {
+  const countStr = String(PROJECTS.length).padStart(2, '0');
+  let wordIndex = 0;
+
+  const renderLines = (isBack) =>
+    CLOSING_LINES.map((line, lineIdx) => (
+      <span key={lineIdx} className="block">
+        {line.map((word) => {
+          const idx = wordIndex++;
+          const isAccent = ACCENT_WORDS.has(word);
+          return (
+            <span
+              key={`${lineIdx}-${idx}`}
+              className={`projects-closing-word ${
+                isBack
+                  ? 'projects-closing-word--back'
+                  : isAccent
+                    ? 'projects-closing-word--front projects-closing-word--accent'
+                    : 'projects-closing-word--front'
+              }`}
+              style={{ '--word-i': idx }}
+            >
+              {word}
+            </span>
+          );
+        })}
+      </span>
+    ));
+
+  // Reset counter so front layer gets identical --word-i delays
+  wordIndex = 0;
+  const backMarkup = renderLines(true);
+  wordIndex = 0;
+  const frontMarkup = renderLines(false);
+
+  return (
+    <div
+      ref={wrapRef}
+      data-closing-active={alwaysVisible ? 'true' : 'false'}
+      className="projects-closing-panel flex flex-col items-center justify-center text-center px-4"
+    >
+      {/* a. Selected Work label */}
+      <div
+        className="projects-closing-label flex items-center justify-center gap-3 font-mono text-[12px] sm:text-[13px] tracking-[0.12em] uppercase mb-5"
+        style={{ color: THEME.muted }}
+      >
+        <span className="w-[28px] h-[1px]" style={{ backgroundColor: THEME.line }} aria-hidden="true" />
+        <span>SELECTED WORK · {countStr} PROJECTS</span>
+        <span className="w-[28px] h-[1px]" style={{ backgroundColor: THEME.line }} aria-hidden="true" />
+      </div>
+
+      {/* b & c. Two-layer extruded 3D sentence */}
+      <p
+        aria-label="Coding the logic, animating the vision"
+        className="projects-closing-sentence relative max-w-[92vw] m-0"
+      >
+        <span aria-hidden="true" className="projects-closing-layer projects-closing-layer--back">
+          {backMarkup}
+        </span>
+        <span aria-hidden="true" className="projects-closing-layer projects-closing-layer--front">
+          {frontMarkup}
+        </span>
+      </p>
+
+      {/* e. Two CTA pill buttons */}
+      <div className="projects-closing-actions mt-[28px] flex flex-wrap items-center justify-center gap-3.5">
+        <a
+          href="https://github.com/Nikelesh006"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-semibold transition-colors hover:bg-white/10"
+          style={{
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+            color: THEME.text
+          }}
+        >
+          <span>View GitHub</span>
+          <ArrowUpRight className="w-4 h-4" />
+        </a>
+        <a
+          href="mailto:nikelesh2006@gmail.com"
+          className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-white text-[#05060a] text-sm font-semibold hover:bg-neutral-200 transition-colors"
+        >
+          Let's talk
+        </a>
+      </div>
+    </div>
+  );
+}
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
@@ -58,6 +164,7 @@ export default function ProjectsSection({ className = '' }) {
   const { useCorridor, isTouch, reducedMotion } = useCorridorEnvironment();
   const [selectedProject, setSelectedProject] = useState(null);
   const openerRef = useRef(null);
+  const quoteWrapRef = useRef(null);
 
   const trackRef = useRef(null);
   const stageRef = useRef(null);
@@ -66,10 +173,6 @@ export default function ProjectsSection({ className = '' }) {
   const glareRefs = useRef([]);
   const dotRefs = useRef([]);
   const counterRef = useRef(null);
-  const floorRef = useRef(null);
-  const orb1Ref = useRef(null);
-  const orb2Ref = useRef(null);
-  const speedLayerRef = useRef(null);
   const listCardRefs = useRef([]);
 
   const activeIdxRef = useRef(0);
@@ -247,11 +350,20 @@ export default function ProjectsSection({ className = '' }) {
 
       activeIdxRef.current = nearestIdx;
 
-      // Update mini counter & progress rail dots without React re-render
+      // Update mini counter, closing panel entrance & progress rail dots without React re-render
+      const closingActive = currentP >= PROJECTS.length - 0.35;
+      const qOpacity = clamp((currentP - (PROJECTS.length - 0.55)) / 0.35, 0, 1);
+      if (quoteWrapRef.current) {
+        quoteWrapRef.current.style.opacity = qOpacity.toFixed(3);
+        quoteWrapRef.current.style.pointerEvents = qOpacity > 0.2 ? 'auto' : 'none';
+        quoteWrapRef.current.setAttribute('data-closing-active', closingActive ? 'true' : 'false');
+      }
+
       if (counterRef.current) {
         const idxStr = String(nearestIdx + 1).padStart(2, '0');
         const totStr = String(PROJECTS.length).padStart(2, '0');
         counterRef.current.textContent = `${idxStr} / ${totStr}`;
+        counterRef.current.style.opacity = String((1 - qOpacity).toFixed(3));
       }
 
       for (let i = 0; i < PROJECTS.length; i++) {
@@ -259,25 +371,9 @@ export default function ProjectsSection({ className = '' }) {
         if (!dot) continue;
         const isDotActive = i === nearestIdx;
         dot.style.transform = isDotActive ? 'scale(1.5)' : 'scale(1)';
-        dot.style.backgroundColor = isDotActive ? PROJECTS[i].accent : 'rgba(255, 255, 255, 0.28)';
+        dot.style.backgroundColor = isDotActive ? '#ffffff' : 'rgba(255, 255, 255, 0.28)';
+        dot.style.boxShadow = isDotActive ? '0 0 12px rgba(255, 255, 255, 0.65)' : 'none';
         dot.setAttribute('aria-current', isDotActive ? 'true' : 'false');
-      }
-
-      // Parallax background grid floor & pastel orbs
-      if (floorRef.current) {
-        floorRef.current.style.backgroundPosition = `0px ${(currentP * 90).toFixed(1)}px`;
-      }
-      if (orb1Ref.current) {
-        orb1Ref.current.style.transform = `translate3d(${(-currentP * 14).toFixed(1)}px, ${(currentP * 8).toFixed(1)}px, 0)`;
-      }
-      if (orb2Ref.current) {
-        orb2Ref.current.style.transform = `translate3d(${(currentP * 16).toFixed(1)}px, ${(-currentP * 10).toFixed(1)}px, 0)`;
-      }
-
-      // Speed lines (skip on touch)
-      if (speedLayerRef.current && !isTouch) {
-        const speedOpacity = clamp(Math.abs(velocity) / 2500, 0, 1) * 0.5;
-        speedLayerRef.current.style.opacity = speedOpacity.toFixed(3);
       }
 
       // Lerp cursor tilt & glare on active card
@@ -396,7 +492,8 @@ export default function ProjectsSection({ className = '' }) {
       id="projects"
       aria-label="Projects"
       onKeyDown={handleKeyDown}
-      className={`relative w-full bg-black text-white ${className}`}
+      style={{ backgroundColor: THEME.bg, color: THEME.text }}
+      className={`relative w-full ${className}`}
     >
       {/* Visually hidden full project list for screen readers and SEO */}
       <ul className="sr-only">
@@ -424,73 +521,6 @@ export default function ProjectsSection({ className = '' }) {
             className="sticky top-0 w-full h-[100dvh] overflow-hidden flex flex-col"
             style={{ paddingTop: 'calc(var(--nav-h, 72px) + 2vh)' }}
           >
-            {/* Background layers (grid floor, lavender & sky orbs, vanishing line, speed streaks) */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-              <div
-                ref={orb1Ref}
-                className="absolute top-[18%] left-[14%] w-[420px] h-[420px] rounded-full opacity-[0.26]"
-                style={{
-                  background: 'radial-gradient(circle, #c7d2fe 0%, rgba(199, 210, 254, 0) 70%)'
-                }}
-              />
-              <div
-                ref={orb2Ref}
-                className="absolute bottom-[12%] right-[14%] w-[440px] h-[440px] rounded-full opacity-[0.26]"
-                style={{
-                  background: 'radial-gradient(circle, #bae6fd 0%, rgba(186, 230, 253, 0) 70%)'
-                }}
-              />
-
-              {/* Faint vertical light line at vanishing point */}
-              <div
-                className="absolute left-1/2 top-[22%] bottom-[22%] w-[1px] -translate-x-1/2"
-                style={{
-                  background:
-                    'linear-gradient(to bottom, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%)'
-                }}
-              />
-
-              {/* Perspective grid floor */}
-              <div className="projects-corridor-viewport absolute inset-0">
-                <div ref={floorRef} className="projects-grid-floor" />
-              </div>
-
-              {/* Speed lines (shown on high-velocity scroll on desktop) */}
-              {!isTouch && (
-                <div
-                  ref={speedLayerRef}
-                  className="absolute inset-0 opacity-0 transition-opacity duration-150"
-                >
-                  {[
-                    { left: '6%', top: '26%', w: '14vw', rot: '-8deg' },
-                    { left: '9%', top: '44%', w: '18vw', rot: '-3deg' },
-                    { left: '5%', top: '64%', w: '15vw', rot: '5deg' },
-                    { left: '11%', top: '78%', w: '12vw', rot: '9deg' },
-                    { right: '6%', top: '28%', w: '14vw', rot: '8deg' },
-                    { right: '9%', top: '48%', w: '18vw', rot: '3deg' },
-                    { right: '5%', top: '66%', w: '15vw', rot: '-5deg' },
-                    { right: '11%', top: '80%', w: '12vw', rot: '-9deg' },
-                    { left: '16%', top: '18%', w: '10vw', rot: '-12deg' },
-                    { right: '16%', top: '18%', w: '10vw', rot: '12deg' }
-                  ].map((s, idx) => (
-                    <span
-                      key={idx}
-                      className="absolute h-[1.5px] rounded-full"
-                      style={{
-                        left: s.left,
-                        right: s.right,
-                        top: s.top,
-                        width: s.w,
-                        transform: `rotate(${s.rot})`,
-                        background:
-                          'linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.72), transparent)'
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-
             {/* Heading + Mini Counter */}
             <div className="projects-heading-wrap relative z-20 shrink-0 flex flex-col items-center">
               <SectionHeading text="Projects" />
@@ -529,6 +559,15 @@ export default function ProjectsSection({ className = '' }) {
                   />
                 ))}
               </div>
+
+              {/* Closing Text Finale (shown once all projects scroll past) */}
+              <div
+                ref={quoteWrapRef}
+                className="projects-closing-overlay absolute inset-0 z-20 flex items-center justify-center opacity-0 pointer-events-none"
+                style={{ paddingBottom: '4vh' }}
+              >
+                <ClosingPanel />
+              </div>
             </div>
 
             {/* Right Progress Rail */}
@@ -556,7 +595,8 @@ export default function ProjectsSection({ className = '' }) {
                       className="w-2.5 h-2.5 rounded-full transition-transform duration-200 block"
                       style={{
                         backgroundColor:
-                          index === 0 ? project.accent : 'rgba(255, 255, 255, 0.28)',
+                          index === 0 ? '#ffffff' : 'rgba(255, 255, 255, 0.28)',
+                        boxShadow: index === 0 ? '0 0 12px rgba(255, 255, 255, 0.65)' : 'none',
                         transform: index === 0 ? 'scale(1.5)' : 'scale(1)'
                       }}
                     />
@@ -591,6 +631,10 @@ export default function ProjectsSection({ className = '' }) {
                 className="project-list-card w-full"
               />
             ))}
+          </div>
+
+          <div className="mt-14 sm:mt-16 mb-4 py-4">
+            <ClosingPanel alwaysVisible />
           </div>
         </div>
       )}

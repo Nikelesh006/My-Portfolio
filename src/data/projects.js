@@ -10,7 +10,7 @@ export const PROJECTS = [
     role: 'Full-stack developer',
     links: { live: 'https://www.megasifi.shop', code: '' },
     image: '/projects/megasifi.webp',
-    accent: '#7c8cff',
+    accent: '#8b7bff',
     details: ['PLACEHOLDER: what you built', 'PLACEHOLDER: result or impact']
   },
   {
@@ -37,7 +37,7 @@ export const PROJECTS = [
     role: '',
     links: { live: '', code: '' },
     image: '/projects/synergy.webp',
-    accent: '#f59e0b',
+    accent: '#f5a524',
     details: ['PLACEHOLDER']
   },
   {
@@ -49,7 +49,7 @@ export const PROJECTS = [
     role: '',
     links: { live: 'https://synergy-dusky-theta.vercel.app/', code: '' },
     image: '/projects/synergy-tech-labs.webp',
-    accent: '#7c3aed',
+    accent: '#fb7185',
     details: ['PLACEHOLDER']
   },
   {

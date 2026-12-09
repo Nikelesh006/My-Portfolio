@@ -52,6 +52,7 @@ export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const [isProjectsOverNav, setIsProjectsOverNav] = useState(false);
   const cardRef = useRef(null);
 
   // Prevent background scrolling when mobile menu modal is open
@@ -177,6 +178,25 @@ export default function Home() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Switch navbar to dark theme via IntersectionObserver when Projects stage covers the navbar area
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const projectsEl = document.getElementById('projects');
+    if (!projectsEl) return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsProjectsOverNav(entry.isIntersecting);
+      },
+      {
+        rootMargin: '0px 0px -92% 0px',
+        threshold: 0
+      }
+    );
+    observer.observe(projectsEl);
+    return () => observer.disconnect();
   }, []);
 
   // Handle direct loads to /#about, /#skills or corresponding paths
@@ -343,7 +363,8 @@ export default function Home() {
 
       {/* ================= 1. FIXED TOP NAVBAR ================= */}
       <header
-        className={`fixed top-0 left-0 right-0 z-40 w-full px-4 sm:px-6 min-[900px]:px-[4vw] flex items-center justify-between transition-all duration-300 min-h-[clamp(60px,7.5vh,80px)] ${
+        data-theme={isProjectsOverNav ? 'dark' : undefined}
+        className={`portfolio-navbar fixed top-0 left-0 right-0 z-40 w-full px-4 sm:px-6 min-[900px]:px-[4vw] flex items-center justify-between transition-all duration-[250ms] min-h-[clamp(60px,7.5vh,80px)] ${
           isScrolled || activeSection === 'about' || activeSection === 'skills' || activeSection === 'projects'
             ? 'bg-white/85 backdrop-blur-md border-b border-neutral-200/80 shadow-xs py-3 sm:py-3.5'
             : 'bg-transparent border-b border-transparent py-[clamp(16px,2.5vh,28px)]'
@@ -354,7 +375,7 @@ export default function Home() {
           <button
             type="button"
             onClick={() => scrollToSection('home')}
-            className="text-xs sm:text-sm font-bold tracking-wider uppercase select-none cursor-pointer transition-colors text-neutral-900"
+            className="navbar-logo text-xs sm:text-sm font-bold tracking-wider uppercase select-none cursor-pointer transition-colors duration-[250ms] text-neutral-900"
             aria-label="Nikeleshwaran Portfolio Home"
           >
             Nikel
@@ -366,7 +387,8 @@ export default function Home() {
           <button
             type="button"
             onClick={() => scrollToSection('home')}
-            className={`cursor-pointer transition-colors ${
+            data-active={activeSection === 'home' ? 'true' : undefined}
+            className={`navbar-link cursor-pointer transition-colors duration-[250ms] ${
               activeSection === 'home'
                 ? 'text-black font-bold border-b-2 border-black pb-0.5'
                 : 'text-neutral-600 hover:text-black'
@@ -377,7 +399,8 @@ export default function Home() {
           <button
             type="button"
             onClick={() => scrollToSection('about')}
-            className={`cursor-pointer transition-colors ${
+            data-active={activeSection === 'about' ? 'true' : undefined}
+            className={`navbar-link cursor-pointer transition-colors duration-[250ms] ${
               activeSection === 'about'
                 ? 'text-black font-bold border-b-2 border-black pb-0.5'
                 : 'text-neutral-600 hover:text-black'
@@ -388,7 +411,8 @@ export default function Home() {
           <button
             type="button"
             onClick={() => scrollToSection('skills')}
-            className={`cursor-pointer transition-colors ${
+            data-active={activeSection === 'skills' ? 'true' : undefined}
+            className={`navbar-link cursor-pointer transition-colors duration-[250ms] ${
               activeSection === 'skills'
                 ? 'text-black font-bold border-b-2 border-black pb-0.5'
                 : 'text-neutral-600 hover:text-black'
@@ -399,7 +423,8 @@ export default function Home() {
           <button
             type="button"
             onClick={() => scrollToSection('projects')}
-            className={`cursor-pointer transition-colors ${
+            data-active={activeSection === 'projects' ? 'true' : undefined}
+            className={`navbar-link cursor-pointer transition-colors duration-[250ms] ${
               activeSection === 'projects'
                 ? 'text-black font-bold border-b-2 border-black pb-0.5'
                 : 'text-neutral-600 hover:text-black'
@@ -415,7 +440,7 @@ export default function Home() {
           <a
             href="mailto:nikelesh2006@gmail.com"
             onClick={playClickSound}
-            className="inline-flex items-center gap-1 px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-full text-[11px] sm:text-sm font-semibold transition-all shadow-xs shrink-0 bg-[#0a0a0a] text-white hover:bg-neutral-800"
+            className="navbar-cta inline-flex items-center gap-1 px-3 py-1.5 sm:px-5 sm:py-2.5 rounded-full text-[11px] sm:text-sm font-semibold transition-all duration-[250ms] shadow-xs shrink-0 bg-[#0a0a0a] text-white hover:bg-neutral-800"
           >
             <span>Let's Talk</span>
             <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -428,7 +453,7 @@ export default function Home() {
               playClickSound();
               setMobileMenuOpen(!mobileMenuOpen);
             }}
-            className="min-[900px]:hidden flex items-center justify-center w-8 h-8 rounded-full transition-colors shrink-0 bg-neutral-100/90 hover:bg-neutral-200 text-neutral-800"
+            className="navbar-menu-btn min-[900px]:hidden flex items-center justify-center w-8 h-8 rounded-full transition-colors duration-[250ms] shrink-0 bg-neutral-100/90 hover:bg-neutral-200 text-neutral-800"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
