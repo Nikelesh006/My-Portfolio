@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import ProjectCard from './ProjectCard';
 import ProjectDetailsDrawer from './ProjectDetailsDrawer';
-import DepthText from './DepthText';
+import DominoLettering from './DominoLettering';
 import StarBorder from './StarBorder';
 import { PROJECTS } from '../data/projects';
 
@@ -26,6 +26,7 @@ function ClosingPanel({
   wrapRef,
   textRef,
   imgRef,
+  visionDominoRef,
   onPrev,
   onNext,
   alwaysVisible = false
@@ -41,42 +42,55 @@ function ClosingPanel({
       <div
         ref={textRef}
         aria-label="Coding the logic, animating the vision"
-        className={`flex flex-col items-center justify-center gap-1 sm:gap-2 max-w-[92vw] ${
+        className={`flex flex-col items-center justify-center gap-2 sm:gap-3 max-w-[92vw] py-3 px-4 overflow-visible ${
           alwaysVisible ? 'md:items-start' : ''
         }`}
         style={alwaysVisible ? undefined : { willChange: 'transform' }}
       >
-        <DepthText
+        <DominoLettering
+          ref={visionDominoRef}
           text="Coding the logic,"
-          layers={34}
-          depth={2.4}
-          faceColor="#ffffff"
-          depthColor="#7c3aed"
-          hoverPush={0.5}
-          tilt={7.5}
-          pointerTracking
-          autoOrbit
-          orbitSpeed={0.35}
-          fontSize="clamp(2rem, min(5.2vw, 7vh), 4.75rem)"
-          fontWeight={900}
-          shadow
+          color="#ffffff"
+          fall="side"
+          direction="right"
+          trigger="mount"
           intro
+          chain
+          clickTopple
+          loop={false}
+          push={1.8}
+          toppleAt={20}
+          area="self"
+          uppercase
+          className="overflow-visible"
+          style={{
+            fontSize: 'clamp(2rem, min(5vw, 6.8vh), 4.5rem)',
+            fontWeight: 900,
+            lineHeight: 1.08,
+            letterSpacing: '0.02em'
+          }}
         />
-        <DepthText
+        <DominoLettering
           text="animating the vision"
-          layers={34}
-          depth={2.4}
-          faceColor="#ffffff"
-          depthColor="#7c3aed"
-          hoverPush={0.5}
-          tilt={7.5}
-          pointerTracking
-          autoOrbit
-          orbitSpeed={0.35}
-          fontSize="clamp(2rem, min(5.2vw, 7vh), 4.75rem)"
-          fontWeight={900}
-          shadow
+          color="#c4b5fd"
+          fall="side"
+          direction="right"
+          trigger="mount"
           intro
+          chain
+          clickTopple
+          loop={false}
+          push={1.8}
+          toppleAt={20}
+          area="self"
+          uppercase
+          className="overflow-visible"
+          style={{
+            fontSize: 'clamp(2rem, min(5vw, 6.8vh), 4.5rem)',
+            fontWeight: 900,
+            lineHeight: 1.08,
+            letterSpacing: '0.02em'
+          }}
         />
 
         {/* Left & Right arrow controls below the closing text */}
@@ -203,6 +217,7 @@ export default function ProjectsSection({ className = '' }) {
   const [selectedProject, setSelectedProject] = useState(null);
   const openerRef = useRef(null);
   const quoteWrapRef = useRef(null);
+  const visionDominoRef = useRef(null);
   const closingTextRef = useRef(null);
   const closingImgRef = useRef(null);
 
@@ -656,6 +671,7 @@ export default function ProjectsSection({ className = '' }) {
                 <ClosingPanel
                   textRef={closingTextRef}
                   imgRef={closingImgRef}
+                  visionDominoRef={visionDominoRef}
                   onPrev={() => scrollToClosingStage('prev')}
                   onNext={() => scrollToClosingStage('next')}
                 />
@@ -729,6 +745,7 @@ export default function ProjectsSection({ className = '' }) {
             <ClosingPanel
               alwaysVisible
               imgRef={closingImgRef}
+              visionDominoRef={visionDominoRef}
               onPrev={() => scrollToClosingStage('prev')}
               onNext={() => scrollToClosingStage('next')}
             />

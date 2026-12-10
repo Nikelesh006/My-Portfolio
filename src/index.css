@@ -1086,4 +1086,54 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   .project-details-drawer {
     transition: none !important;
   }
+  #projects .domino-char {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ==========================================================================
+   Domino Lettering (Letters that topple like dominoes and rebuild)
+   ========================================================================== */
+#projects .domino-char {
+  color: #ffffff;
+  transform-origin: 50% 86%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  text-shadow: 0 12px 32px rgba(124, 58, 237, 0.25);
+  will-change: transform, opacity;
+}
+
+#projects .domino-char--accent {
+  background: linear-gradient(180deg, #ffffff 0%, #c4b5fd 55%, #8b7bff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+#projects [data-closing-active='true'] .domino-char {
+  animation: dominoToppleRebuild 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-delay: calc(var(--domino-i, 0) * var(--domino-stagger, 36ms));
+}
+
+@keyframes dominoToppleRebuild {
+  0%,
+  10% {
+    transform: rotateX(0deg) rotateZ(0deg) translateY(0);
+    opacity: 1;
+  }
+  26% {
+    transform: rotateX(82deg) rotateZ(9deg) translateY(4px);
+    opacity: 0.25;
+  }
+  42% {
+    transform: rotateX(-12deg) rotateZ(-2deg) translateY(-2px);
+    opacity: 1;
+  }
+  52%,
+  100% {
+    transform: rotateX(0deg) rotateZ(0deg) translateY(0);
+    opacity: 1;
+  }
 }
