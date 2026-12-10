@@ -392,7 +392,7 @@ const DominoLettering = forwardRef<DominoLetteringHandle, DominoLetteringProps>(
             e.clientY >= r.top - 6 &&
             e.clientY <= r.bottom + 6;
 
-          if (insideLetter && toppleAt < 90 && Math.abs(pointerRef.current.vx) > 35) {
+          if (insideLetter && toppleAt < 90 && Math.abs(pointerRef.current.vx) > 12) {
             triggerTopple(i, moveDir);
             break;
           }
