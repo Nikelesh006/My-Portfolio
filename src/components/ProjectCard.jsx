@@ -1,6 +1,27 @@
-import { ArrowUpRight } from 'lucide-react';
 import ProjectImage from './ProjectImage';
+import CardButton from './projectCards/CardButton';
+import { CARD_TOKENS } from './projectCards/cardTokens';
 import { renderRichWords } from '../utils/renderRich';
+
+function LockIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="12"
+      height="12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="flex-none opacity-75"
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
 
 function getDomainLabel(liveUrl) {
   if (!liveUrl) return 'private project';
@@ -45,49 +66,61 @@ export default function ProjectCard({
       onMouseLeave={onTiltLeave ? () => onTiltLeave(index) : undefined}
       className={`project-card glass-surface select-none ${className}`}
     >
-      {/* Top 2px uniform cool-white lighting line */}
+      {/* Top 2px accent lighting line */}
       <span
-        className="absolute top-0 left-[22px] right-[22px] h-[2px] rounded-b-full pointer-events-none z-[2]"
-        style={{ backgroundColor: 'rgba(255, 255, 255, 0.55)' }}
+        className="absolute top-0 left-[22px] right-[22px] h-[2px] rounded-b-full pointer-events-none z-[4]"
+        style={{ backgroundColor: 'color-mix(in srgb, var(--accent) 70%, white)' }}
         aria-hidden="true"
       />
+
+      {/* Floor glow under active card (replaces upside-down box-reflect) */}
+      {!isListMode && <span className="project-card-floor-glow" aria-hidden="true" />}
 
       {/* Inner cursor-tilt wrapper */}
       <div
         ref={tiltRef}
-        className="relative z-[1] p-[10px] sm:p-[14px] flex flex-col gap-2.5 sm:gap-3"
-        style={{ transformStyle: 'preserve-3d' }}
+        className={`project-card-tilt relative z-[1] w-full h-full grid ${
+          isListMode
+            ? 'grid-cols-1 gap-4 p-3 sm:p-4'
+            : 'grid-cols-1 min-[900px]:grid-cols-[52fr_48fr] gap-5 min-[900px]:gap-[28px] p-3.5 sm:p-5'
+        }`}
       >
-        {/* Soft glare layer for active card cursor tilt */}
+        {/* Subtle hover glare BELOW content */}
         {!isListMode && (
           <div
             ref={glareRef}
-            className="pointer-events-none absolute inset-0 rounded-[22px] opacity-0 transition-opacity duration-200 z-[3]"
+            className="project-card-glare pointer-events-none absolute inset-0 rounded-[22px] opacity-0 transition-opacity duration-200 z-0"
             aria-hidden="true"
           />
         )}
 
-        {/* Thin browser-bar strip + 16:10 screenshot area */}
-        <div className="rounded-[14px] overflow-hidden border border-white/10 bg-black/30">
-          <div className="h-6 px-3 flex items-center gap-2 border-b border-white/10 bg-white/[0.06]">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="w-2 h-2 rounded-full bg-[#a3abbd]/50" />
-              <span className="w-2 h-2 rounded-full bg-[#a3abbd]/50" />
-              <span className="w-2 h-2 rounded-full bg-[#a3abbd]/50" />
+        {/* Left column (52%): 40px browser bar + stable screenshot frame */}
+        <div className="relative z-[2] flex flex-col min-h-0 w-full rounded-[14px] overflow-hidden border border-white/10 bg-black/30">
+          <div className="h-[40px] shrink-0 px-3.5 flex items-center gap-3 border-b border-white/10 bg-white/[0.04]">
+            <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+              <span className="w-[9px] h-[9px] rounded-full bg-white/[0.28]" />
+              <span className="w-[9px] h-[9px] rounded-full bg-white/[0.28]" />
+              <span className="w-[9px] h-[9px] rounded-full bg-white/[0.28]" />
             </div>
-            <span className="font-mono text-[11px] text-[#a3abbd] truncate">
-              {domainLabel}
-            </span>
+
+            <div className="h-[26px] px-3 rounded-full bg-white/[0.06] inline-flex items-center gap-1.5 max-w-[75%] min-w-0">
+              <span className="text-white/70 inline-flex items-center">
+                <LockIcon />
+              </span>
+              <span className="font-mono text-[12px] text-white/70 truncate">
+                {domainLabel}
+              </span>
+            </div>
           </div>
 
-          <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#0a0d18]">
+          <div className="relative flex-1 min-h-0 w-full aspect-[16/10] min-[900px]:aspect-auto overflow-hidden bg-[#0a0d18]">
             <ProjectImage
               src={project.image}
               alt={`${project.title} project screenshot`}
               title={project.title}
               accent={project.accent}
               focus={project.focus || 'center top'}
-              fit="cover"
+              fit={project.fit || 'cover'}
               eager={index < 2}
               roundedClass="rounded-none"
               showBorder={false}
@@ -95,67 +128,87 @@ export default function ProjectCard({
           </div>
         </div>
 
-        {/* Meta row: kind label + index */}
-        <div className="flex items-center justify-between gap-2 px-1">
-          <span className="font-mono text-[11px] sm:text-xs uppercase tracking-wider text-[#a3abbd] truncate">
-            {project.kind}
-          </span>
-          <span className="font-mono text-[11px] sm:text-xs font-medium shrink-0 text-[#d4d8e2]">
-            {indexStr} / {totalStr}
-          </span>
-        </div>
-
-        {/* Title */}
-        <h3
-          id={titleId}
-          className="px-1 font-bold tracking-tight text-[#f4f5f8] leading-tight"
-          style={{ fontSize: 'clamp(20px, 2.2vw, 34px)' }}
+        {/* Right column (48%): Flex column with shared tokens & bottom-pinned buttons */}
+        <div
+          className="relative z-[2] flex flex-col min-w-0 min-h-0"
+          style={isListMode ? { padding: '8px 6px' } : { padding: CARD_TOKENS.spacing.textPadding }}
         >
-          {project.title}
-        </h3>
-
-        {/* One-line summary */}
-        <p className="px-1 project-card-body">{renderRichWords(project.summary)}</p>
-
-        {/* Tag chips */}
-        {project.tags?.length > 0 && (
-          <div className="px-1 flex flex-wrap gap-1.5" aria-label="Technologies used">
-            {project.tags.map((tag) => (
-              <span
-                key={tag}
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/[0.06] border border-white/[0.14] text-[#dfe3ee]"
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full shrink-0 bg-white/70"
-                  aria-hidden="true"
-                />
-                {tag}
-              </span>
-            ))}
+          {/* Top row: Kind + Index */}
+          <div className="flex items-center justify-between gap-2 shrink-0">
+            <span style={CARD_TOKENS.kind} className="truncate">
+              {project.kind}
+            </span>
+            <span style={{ ...CARD_TOKENS.index, color: project.accent }} className="shrink-0">
+              {indexStr} / {totalStr}
+            </span>
           </div>
-        )}
 
-        {/* Action buttons */}
-        <div className="px-1 pt-1 flex items-center gap-2.5 flex-wrap">
-          {project.links?.live && (
-            <a
-              href={project.links.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:py-2 rounded-full bg-white text-[#05060a] text-xs sm:text-sm font-semibold hover:bg-neutral-200 transition-colors focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+          {/* Middle group: Title, Summary, Chips */}
+          <div style={{ marginTop: CARD_TOKENS.spacing.labelToTitle }}>
+            <h3 id={titleId} style={CARD_TOKENS.title}>
+              {project.title}
+            </h3>
+
+            <p
+              className="project-card-body line-clamp-4"
+              style={{
+                ...CARD_TOKENS.summary,
+                marginTop: CARD_TOKENS.spacing.titleToSummary
+              }}
             >
-              <span>View live</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
-          )}
+              {renderRichWords(project.summary)}
+            </p>
 
-          <button
-            type="button"
-            onClick={(e) => onOpenDetails?.(project, e.currentTarget)}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:py-2 rounded-full border border-white/30 text-[#f4f5f8] text-xs sm:text-sm font-medium hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+            {project.tags?.length > 0 && (
+              <div
+                className="flex flex-wrap gap-1.5"
+                style={{ marginTop: CARD_TOKENS.spacing.summaryToChips }}
+                aria-label="Technologies used"
+              >
+                {project.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center rounded-full"
+                    style={CARD_TOKENS.chip}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: project.accent }}
+                      aria-hidden="true"
+                    />
+                    <span>{tag}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Bottom-pinned button row (above glare/sheen) */}
+          <div
+            className="mt-auto flex items-center flex-wrap relative z-[3] isolate"
+            style={{
+              paddingTop: CARD_TOKENS.spacing.chipsToButtons,
+              gap: CARD_TOKENS.spacing.buttonGap
+            }}
           >
-            Details
-          </button>
+            {project.links?.live && (
+              <CardButton
+                variant="primary"
+                icon="arrow-up-right"
+                href={project.links.live}
+              >
+                View live
+              </CardButton>
+            )}
+            <CardButton
+              variant="secondary"
+              icon="none"
+              ariaHaspopup="dialog"
+              onClick={(e) => onOpenDetails?.(project, e.currentTarget)}
+            >
+              Details
+            </CardButton>
+          </div>
         </div>
       </div>
     </article>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, ArrowUpRight, Code2 } from 'lucide-react';
+import { X, Code2 } from 'lucide-react';
 import ProjectImage from './ProjectImage';
+import CardButton from './projectCards/CardButton';
+import { CARD_TOKENS } from './projectCards/cardTokens';
 import { renderRich } from '../utils/renderRich';
 
 export default function ProjectDetailsDrawer({ project, onClose, returnFocusRef }) {
@@ -83,13 +85,10 @@ export default function ProjectDetailsDrawer({ project, onClose, returnFocusRef 
           {/* Header */}
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-[#a3abbd] mb-1.5">
+              <p style={CARD_TOKENS.kind} className="mb-1.5">
                 {project.kind}
               </p>
-              <h3
-                id="project-drawer-title"
-                className="text-2xl sm:text-3xl font-bold tracking-tight text-[#f4f5f8]"
-              >
+              <h3 id="project-drawer-title" style={CARD_TOKENS.title}>
                 {project.title}
               </h3>
               {project.role && (
@@ -124,22 +123,20 @@ export default function ProjectDetailsDrawer({ project, onClose, returnFocusRef 
             />
           </div>
 
-          {/* Summary (About-style rich text) */}
-          <p className="text-[15px] leading-[1.45] font-normal tracking-tight text-white/[0.62]">
-            {renderRich(project.summary)}
-          </p>
+          {/* Summary (shared cardTokens style) */}
+          <p style={CARD_TOKENS.summary}>{renderRich(project.summary)}</p>
 
           {/* Details List */}
           {project.details?.length > 0 && (
             <div>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[#a3abbd] mb-3">
+              <h4 style={CARD_TOKENS.kind} className="mb-3">
                 Highlights
               </h4>
-              <ul className="space-y-2.5 text-[15px] font-normal tracking-tight text-white/[0.62] leading-[1.45]">
+              <ul className="space-y-2.5" style={CARD_TOKENS.summary}>
                 {project.details.map((detail, idx) => (
                   <li key={idx} className="flex items-start gap-2.5">
                     <span
-                      className="w-1.5 h-1.5 rounded-full mt-2 shrink-0"
+                      className="w-1.5 h-1.5 rounded-full mt-2.5 shrink-0"
                       style={{ backgroundColor: project.accent }}
                       aria-hidden="true"
                     />
@@ -153,14 +150,15 @@ export default function ProjectDetailsDrawer({ project, onClose, returnFocusRef 
           {/* Tags */}
           {project.tags?.length > 0 && (
             <div>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[#a3abbd] mb-2.5">
+              <h4 style={CARD_TOKENS.kind} className="mb-2.5">
                 Stack
               </h4>
               <div className="flex flex-wrap gap-2">
                 {project.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/[0.14] font-mono text-xs text-[#dfe3ee]"
+                    className="inline-flex items-center rounded-full"
+                    style={CARD_TOKENS.chip}
                   >
                     <span
                       className="w-1.5 h-1.5 rounded-full shrink-0"
@@ -176,26 +174,23 @@ export default function ProjectDetailsDrawer({ project, onClose, returnFocusRef 
 
           {/* Links */}
           {(hasLive || hasCode) && (
-            <div className="mt-auto pt-4 border-t border-white/10 flex flex-wrap gap-3">
+            <div
+              className="mt-auto pt-4 border-t border-white/10 flex flex-wrap"
+              style={{ gap: CARD_TOKENS.spacing.buttonGap, '--accent': project.accent }}
+            >
               {hasLive && (
-                <a
-                  href={project.links.live}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white text-[#05060a] text-sm font-semibold hover:bg-neutral-200 transition-colors"
-                >
-                  <span>View live</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </a>
+                <CardButton variant="primary" icon="arrow-up-right" href={project.links.live}>
+                  View live
+                </CardButton>
               )}
               {hasCode && (
                 <a
                   href={project.links.code}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-white/30 bg-transparent text-[#f4f5f8] text-sm font-semibold hover:bg-white/10 transition-colors"
+                  className="project-card-btn project-card-btn--secondary"
                 >
-                  <Code2 className="w-4 h-4" />
+                  <Code2 className="w-4 h-4" aria-hidden="true" />
                   <span>Source</span>
                 </a>
               )}

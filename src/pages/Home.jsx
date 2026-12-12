@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowUpRight, Mail, FileText, Menu, X } from 'lucide-react';
 import TechText from '../components/TechText';
 import GhostType from '../components/GhostType';
@@ -7,8 +7,28 @@ import FluxLines from '../components/FluxLines';
 import AboutSection from '../components/AboutSection';
 import SkillsSection from '../components/SkillsSection';
 import ProjectsSection from '../components/ProjectsSection';
+import GooeyNav from '../components/GooeyNav';
 import { playClickSound } from '../lib/navigation';
 import mePhoto from '../assets/me.png';
+
+const NAV_ITEMS = [
+  { label: 'Home', href: '#home' },
+  { label: 'About', href: '#about' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'Projects', href: '#projects' }
+];
+const PILL_COLOR = undefined;
+const GOOEY_COLORS = [];
+const NAV_FLOATING = false;
+
+function getInitialNavIndex() {
+  if (typeof window === 'undefined') return 0;
+  const hash = window.location.hash?.replace('#', '').toLowerCase();
+  const path = window.location.pathname?.replace('/', '').toLowerCase();
+  const target = hash || path;
+  const idx = NAV_ITEMS.findIndex((item) => item.href.slice(1) === target);
+  return idx >= 0 ? idx : 0;
+}
 
 function GithubIcon(props) {
   return (
@@ -51,9 +71,25 @@ function LinkedinIcon(props) {
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
+  const [activeIndex, setActiveIndex] = useState(() => getInitialNavIndex());
+  const [isDesktopNav, setIsDesktopNav] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 900px)').matches : true
+  );
   const [isProjectsOverNav, setIsProjectsOverNav] = useState(false);
   const cardRef = useRef(null);
+  const navLockRef = useRef(false);
+  const navLockCleanupRef = useRef(null);
+
+  const activeSection = NAV_ITEMS[activeIndex]?.href.slice(1) || 'home';
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mq = window.matchMedia('(min-width: 900px)');
+    const update = () => setIsDesktopNav(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   // Prevent background scrolling when mobile menu modal is open
   useEffect(() => {
@@ -98,6 +134,93 @@ export default function Home() {
     }
   }, []);
 
+  const detectActiveSectionIndex = useCallback(() => {
+    if (typeof window === 'undefined') return 0;
+    const projectsEl = document.getElementById('projects');
+    const skillsEl = document.getElementById('skills');
+    const aboutEl = document.getElementById('about');
+
+    if (projectsEl && projectsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+      return 3;
+    }
+    if (skillsEl && skillsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+      return 2;
+    }
+    if (aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+      return 1;
+    }
+    return 0;
+  }, []);
+
+  const startNavLock = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    navLockCleanupRef.current?.();
+    navLockRef.current = true;
+
+    let lastY = window.scrollY;
+    let idleTimer = null;
+    let maxTimer = null;
+
+    const release = () => {
+      if (!navLockRef.current) return;
+      navLockRef.current = false;
+      cleanup();
+      const idx = detectActiveSectionIndex();
+      setActiveIndex((prev) => (prev === idx ? prev : idx));
+    };
+
+    const resetIdle = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(release, 160);
+    };
+
+    const onScroll = () => {
+      if (window.scrollY !== lastY) {
+        lastY = window.scrollY;
+        resetIdle();
+      }
+    };
+
+    const onScrollEnd = () => release();
+    const onManualInput = () => release();
+    const onKeyDown = (e) => {
+      if (
+        e.key === 'ArrowDown' ||
+        e.key === 'ArrowUp' ||
+        e.key === 'PageDown' ||
+        e.key === 'PageUp' ||
+        e.key === 'Home' ||
+        e.key === 'End' ||
+        e.key === ' '
+      ) {
+        release();
+      }
+    };
+
+    function cleanup() {
+      if (idleTimer) clearTimeout(idleTimer);
+      if (maxTimer) clearTimeout(maxTimer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scrollend', onScrollEnd);
+      window.removeEventListener('wheel', onManualInput);
+      window.removeEventListener('touchstart', onManualInput);
+      window.removeEventListener('keydown', onKeyDown);
+      navLockCleanupRef.current = null;
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scrollend', onScrollEnd, { once: true });
+    window.addEventListener('wheel', onManualInput, { passive: true, once: true });
+    window.addEventListener('touchstart', onManualInput, { passive: true, once: true });
+    window.addEventListener('keydown', onKeyDown, { passive: true });
+
+    resetIdle();
+    maxTimer = setTimeout(release, 1500);
+    navLockCleanupRef.current = cleanup;
+  }, [detectActiveSectionIndex]);
+
+  useEffect(() => () => navLockCleanupRef.current?.(), []);
+
   // Smooth scroll handler with prefers-reduced-motion check
   const scrollToSection = (id) => {
     if (id === 'home' && typeof window !== 'undefined' && window.scrollY <= 10) {
@@ -111,12 +234,46 @@ export default function Home() {
         typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
+      const idx = NAV_ITEMS.findIndex((item) => item.href.slice(1) === id);
+      if (idx >= 0) {
+        setActiveIndex((prev) => (prev === idx ? prev : idx));
+      }
+
+      if (!prefersReducedMotion) {
+        startNavLock();
+      }
+
       el.scrollIntoView({
         behavior: prefersReducedMotion ? 'auto' : 'smooth'
       });
 
-      setActiveSection(id);
       window.history.replaceState(null, '', `#${id}`);
+    }
+  };
+
+  const handleGooeyChange = useCallback(
+    (index) => {
+      setActiveIndex((prev) => (prev === index ? prev : index));
+      startNavLock();
+    },
+    [startNavLock]
+  );
+
+  const handleGooeyNavClickCapture = (e) => {
+    const link = e.target.closest?.('a[href^="#"]');
+    if (!link) return;
+    e.preventDefault();
+    const id = link.getAttribute('href').slice(1);
+    scrollToSection(id);
+  };
+
+  const handleGooeyNavKeyDownCapture = (e) => {
+    if (e.key === ' ') {
+      const link = e.target.closest?.('a[href^="#"]');
+      if (link) {
+        e.preventDefault();
+        link.click();
+      }
     }
   };
 
@@ -143,42 +300,30 @@ export default function Home() {
       const scrollY = window.scrollY;
       setIsScrolled(scrollY > 80);
 
-      const aboutEl = document.getElementById('about');
-      const skillsEl = document.getElementById('skills');
-      const projectsEl = document.getElementById('projects');
+      if (navLockRef.current) return;
 
-      if (projectsEl && projectsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
-        setActiveSection('projects');
-        if (window.location.hash !== '#projects') {
-          window.history.replaceState(null, '', '#projects');
+      const nextIndex = detectActiveSectionIndex();
+      setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
+      const nextId = NAV_ITEMS[nextIndex]?.href.slice(1) || 'home';
+
+      if (nextId !== 'home') {
+        if (window.location.hash !== `#${nextId}`) {
+          window.history.replaceState(null, '', `#${nextId}`);
         }
-      } else if (skillsEl && skillsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
-        setActiveSection('skills');
-        if (window.location.hash !== '#skills') {
-          window.history.replaceState(null, '', '#skills');
-        }
-      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
-        setActiveSection('about');
-        if (window.location.hash !== '#about') {
-          window.history.replaceState(null, '', '#about');
-        }
-      } else {
-        setActiveSection('home');
-        if (
-          window.location.hash === '#about' ||
-          window.location.hash === '#skills' ||
-          window.location.hash === '#projects' ||
-          window.location.hash === '#experience'
-        ) {
-          window.history.replaceState(null, '', '#home');
-        }
+      } else if (
+        window.location.hash === '#about' ||
+        window.location.hash === '#skills' ||
+        window.location.hash === '#projects' ||
+        window.location.hash === '#experience'
+      ) {
+        window.history.replaceState(null, '', '#home');
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [detectActiveSectionIndex]);
 
   // Switch navbar to dark theme via IntersectionObserver when Projects stage covers the navbar area
   useEffect(() => {
@@ -364,14 +509,20 @@ export default function Home() {
       {/* ================= 1. FIXED TOP NAVBAR ================= */}
       <header
         data-theme={isProjectsOverNav ? 'dark' : undefined}
-        className={`portfolio-navbar fixed top-0 left-0 right-0 z-40 w-full px-4 sm:px-6 min-[900px]:px-[4vw] flex items-center justify-between transition-all duration-[250ms] min-h-[clamp(60px,7.5vh,80px)] ${
+        data-scrolled={
           isScrolled || activeSection === 'about' || activeSection === 'skills' || activeSection === 'projects'
-            ? 'bg-white/85 backdrop-blur-md border-b border-neutral-200/80 shadow-xs py-3 sm:py-3.5'
-            : 'bg-transparent border-b border-transparent py-[clamp(16px,2.5vh,28px)]'
+            ? 'true'
+            : undefined
+        }
+        data-floating={NAV_FLOATING ? 'true' : undefined}
+        className={`portfolio-navbar fixed top-0 left-0 right-0 z-40 w-full px-4 sm:px-6 min-[900px]:px-[4vw] grid grid-cols-[1fr_auto_1fr] items-center transition-[padding] duration-[250ms] min-h-[clamp(60px,7.5vh,80px)] ${
+          isScrolled || activeSection === 'about' || activeSection === 'skills' || activeSection === 'projects'
+            ? 'py-3 sm:py-3.5'
+            : 'py-[clamp(16px,2.5vh,28px)]'
         }`}
       >
         {/* Left: Brand / Logo */}
-        <div className="flex items-center">
+        <div className="flex items-center justify-self-start">
           <button
             type="button"
             onClick={() => scrollToSection('home')}
@@ -382,60 +533,35 @@ export default function Home() {
           </button>
         </div>
 
-        {/* Center: Nav Links (Desktop >= 900px) */}
-        <nav className="hidden min-[900px]:flex items-center gap-8 text-xs font-semibold uppercase tracking-wider text-neutral-600">
-          <button
-            type="button"
-            onClick={() => scrollToSection('home')}
-            data-active={activeSection === 'home' ? 'true' : undefined}
-            className={`navbar-link cursor-pointer transition-colors duration-[250ms] ${
-              activeSection === 'home'
-                ? 'text-black font-bold border-b-2 border-black pb-0.5'
-                : 'text-neutral-600 hover:text-black'
-            }`}
-          >
-            Home
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection('about')}
-            data-active={activeSection === 'about' ? 'true' : undefined}
-            className={`navbar-link cursor-pointer transition-colors duration-[250ms] ${
-              activeSection === 'about'
-                ? 'text-black font-bold border-b-2 border-black pb-0.5'
-                : 'text-neutral-600 hover:text-black'
-            }`}
-          >
-            About
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection('skills')}
-            data-active={activeSection === 'skills' ? 'true' : undefined}
-            className={`navbar-link cursor-pointer transition-colors duration-[250ms] ${
-              activeSection === 'skills'
-                ? 'text-black font-bold border-b-2 border-black pb-0.5'
-                : 'text-neutral-600 hover:text-black'
-            }`}
-          >
-            Skills
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection('projects')}
-            data-active={activeSection === 'projects' ? 'true' : undefined}
-            className={`navbar-link cursor-pointer transition-colors duration-[250ms] ${
-              activeSection === 'projects'
-                ? 'text-black font-bold border-b-2 border-black pb-0.5'
-                : 'text-neutral-600 hover:text-black'
-            }`}
-          >
-            Projects
-          </button>
-        </nav>
+        {/* Center: GooeyNav (Desktop >= 900px) */}
+        <div
+          className="justify-self-center flex items-center"
+          onClickCapture={handleGooeyNavClickCapture}
+          onKeyDownCapture={handleGooeyNavKeyDownCapture}
+        >
+          {isDesktopNav && (
+            <GooeyNav
+              items={NAV_ITEMS}
+              activeIndex={activeIndex}
+              onChange={handleGooeyChange}
+              theme={isProjectsOverNav ? 'dark' : 'light'}
+              color={PILL_COLOR}
+              colors={GOOEY_COLORS}
+              size="md"
+              frame
+              particleCount={14}
+              spread={52}
+              animationTime={560}
+              timeVariance={260}
+              gooeyness={0.55}
+              wobble={0.5}
+              hoverEffect
+            />
+          )}
+        </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 justify-self-end">
           {/* Let's Talk CTA */}
           <a
             href="mailto:nikelesh2006@gmail.com"

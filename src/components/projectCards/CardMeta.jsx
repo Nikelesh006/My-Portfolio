@@ -1,9 +1,10 @@
-import { ArrowUpRight } from 'lucide-react';
+import CardButton from './CardButton';
+import { CARD_TOKENS } from './cardTokens';
 
 export function getDomainLabel(liveUrl) {
   if (!liveUrl) return 'private project';
   try {
-    return new URL(liveUrl).hostname.replace(/^www\./, '');
+    return new URL(liveUrl).hostname;
   } catch {
     return liveUrl;
   }
@@ -16,43 +17,44 @@ export function CardTags({ tags = [], accent }) {
       {tags.map((tag) => (
         <span
           key={tag}
-          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/[0.06] border border-white/[0.14] text-[#dfe3ee]"
+          className="inline-flex items-center rounded-full"
+          style={CARD_TOKENS.chip}
         >
           <span
             className="w-1.5 h-1.5 rounded-full shrink-0"
             style={{ backgroundColor: accent }}
             aria-hidden="true"
           />
-          {tag}
+          <span>{tag}</span>
         </span>
       ))}
     </div>
   );
 }
 
-export function CardButtons({ project, onOpenDetails, compact = false }) {
-  const padClass = compact ? 'px-3.5 py-1.5 text-xs' : 'px-4 py-1.5 sm:py-2 text-xs sm:text-sm';
+export function CardButtons({ project, onOpenDetails }) {
   return (
-    <div className="flex items-center gap-2.5 flex-wrap">
+    <div
+      className="flex items-center flex-wrap relative z-[3] isolate"
+      style={{ gap: CARD_TOKENS.spacing.buttonGap }}
+    >
       {project.links?.live && (
-        <a
+        <CardButton
+          variant="primary"
+          icon="arrow-up-right"
           href={project.links.live}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`inline-flex items-center gap-1.5 rounded-full bg-white text-[#05060a] font-semibold hover:bg-neutral-200 transition-colors focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 ${padClass}`}
         >
-          <span>View live</span>
-          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-        </a>
+          View live
+        </CardButton>
       )}
-
-      <button
-        type="button"
+      <CardButton
+        variant="secondary"
+        icon="none"
+        ariaHaspopup="dialog"
         onClick={(e) => onOpenDetails?.(project, e.currentTarget)}
-        className={`inline-flex items-center gap-1.5 rounded-full border border-white/30 text-[#f4f5f8] font-medium hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 ${padClass}`}
       >
         Details
-      </button>
+      </CardButton>
     </div>
   );
 }

@@ -7,7 +7,7 @@ export const PROJECTS = [
     kind: 'E-commerce platform',
     variant: 'browser',
     focus: 'center top',
-    fit: 'auto',
+    fit: 'cover',
     summary: 'A complete **e-commerce platform** I built and shipped, live at **megasifi.shop**.',
     tags: ['Node.js', 'Express', 'MongoDB'],
     role: 'Full-stack developer',
@@ -25,7 +25,7 @@ export const PROJECTS = [
     kind: 'E-commerce store',
     variant: 'split',
     focus: 'center top',
-    fit: 'auto',
+    fit: 'cover',
     summary:
       'An online store with **Razorpay payments** and **WhatsApp Cloud API** alerts that notify both the **admin** and the **customer** after every order.',
     tags: ['Node.js', 'Razorpay', 'WhatsApp Cloud API'],
@@ -44,7 +44,7 @@ export const PROJECTS = [
     kind: 'Embedded Systems & IoT',
     variant: 'ticket',
     focus: 'center top',
-    fit: 'auto',
+    fit: 'cover',
     status: 'SHIPPED',
     summary:
       'Innovation in **Embedded Systems & IoT** — storefront for **development boards** and **lab hardware**.',

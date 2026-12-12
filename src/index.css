@@ -745,11 +745,46 @@ body {
 }
 
 /* ==========================================================================
-   Navbar Dark Theme over Projects Section
+   Navbar Glass & Dark Theme over Projects Section
    ========================================================================== */
-header.portfolio-navbar[data-theme='dark'] {
-  background-color: rgba(8, 10, 18, 0.72) !important;
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+header.portfolio-navbar {
+  background-color: transparent;
+  border-bottom: 1px solid transparent;
+}
+
+header.portfolio-navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: background-color 250ms ease, border-color 250ms ease, opacity 250ms ease;
+}
+
+header.portfolio-navbar[data-scrolled='true']::before {
+  background-color: rgba(255, 255, 255, 0.85);
+  border-bottom-color: #f3f4f6;
+}
+
+header.portfolio-navbar[data-theme='dark']::before {
+  background-color: rgba(8, 10, 18, 0.72);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+header.portfolio-navbar[data-floating='true']::before {
+  opacity: 0;
+  background-color: transparent;
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+header.portfolio-navbar .gooey-nav {
+  font-size: 14.5px;
 }
 
 header.portfolio-navbar[data-theme='dark'] .navbar-logo {
@@ -811,12 +846,12 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
 /* Dark Smoked Glass Project Card extending .glass-surface */
 #projects .project-card {
   --glass-radius: 22px;
-  max-width: min(88vw, 76vh);
+  max-width: min(var(--card-w, 760px), 105vh);
   background-image:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 34%),
-    linear-gradient(115deg, transparent 0 42%, rgba(255, 255, 255, 0.1) 42% 46%, transparent 46%),
-    linear-gradient(180deg, rgba(20, 24, 38, 0.74) 0%, rgba(10, 13, 24, 0.62) 100%),
-    radial-gradient(120% 70% at 50% 118%, rgba(255, 255, 255, 0.08), transparent 62%);
+    linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(115deg, transparent 0 42%, rgba(255, 255, 255, 0.08) 42% 46%, transparent 46%),
+    linear-gradient(180deg, rgba(20, 24, 38, 0.78) 0%, rgba(10, 13, 24, 0.68) 100%),
+    radial-gradient(120% 70% at 50% 118%, rgba(255, 255, 255, 0.06), transparent 62%);
   background-size: 100% 100%, 140% 100%, 100% 100%, 100% 100%;
   background-position: 0 0, 50% 0, 0 0, 0 0;
   box-shadow:
@@ -824,6 +859,49 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     inset 0 -14px 20px rgba(5, 6, 10, 0.35),
     inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+#projects .project-card:not(.project-list-card) {
+  width: min(var(--card-w, 760px), 105vh) !important;
+  max-height: 54vh;
+}
+
+#projects .project-card-tilt {
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#projects .project-card-glare {
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.1),
+    transparent 62%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* Floor glow under active card (replaces upside-down reflection) */
+#projects .project-card-floor-glow {
+  position: absolute;
+  left: 50%;
+  bottom: -42px;
+  width: 72%;
+  height: 36px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms ease;
+  background:
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--accent, #8b7bff) 38%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, transparent 65%);
+}
+
+#projects .project-card[data-active='true'] .project-card-floor-glow {
+  opacity: 0.8;
 }
 
 #projects .project-card::before {
@@ -892,32 +970,33 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
 
 #projects .project-card-body {
   font-family: 'Manrope', sans-serif;
-  font-weight: 400;
-  letter-spacing: -0.025em;
-  line-height: 1.45;
-  font-size: clamp(14px, 1.25vw, 19px);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.6;
+  font-size: clamp(14px, 1.02vw, 17px);
 }
 
-#projects .project-rich-strong {
-  font-weight: 700;
+#projects .project-rich-strong,
+.project-details-drawer .project-rich-strong {
+  font-weight: 600;
   color: #ffffff;
 }
 
 #projects .project-rich-word {
   display: inline-block;
   margin-right: 0.26em;
-  color: rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.34);
   transition: color 400ms ease;
   transition-delay: calc(var(--word-i, 0) * 18ms);
 }
 
 #projects .project-rich-word--strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 #projects .project-card[data-active='true'] .project-rich-word,
 #projects .project-card.project-list-card .project-rich-word {
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.68);
 }
 
 #projects .project-card[data-active='true'] .project-card-body--contrast .project-rich-word,
@@ -930,9 +1009,71 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   color: #ffffff;
 }
 
+/* Shared CardButton styles (used in all cards & Details drawer) */
+.project-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: clamp(40px, 4.4vh, 46px);
+  min-width: 112px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  z-index: 3;
+  isolation: isolate;
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.project-card-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.project-card-btn--primary {
+  background-color: #ffffff;
+  color: #0a0a0a;
+  border: 1px solid #ffffff;
+}
+
+.project-card-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent, #8b7bff) 38%, transparent);
+}
+
+.project-card-btn--primary:active {
+  transform: translateY(0);
+}
+
+.project-card-btn--secondary {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.project-card-btn--secondary:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.project-card-btn-icon {
+  transition: transform 180ms ease;
+}
+
+.project-card-btn:hover .project-card-btn-icon {
+  transform: translate(2px, -2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   #projects .project-rich-word {
-    color: rgba(255, 255, 255, 0.62);
+    color: rgba(255, 255, 255, 0.68);
     transition: none !important;
   }
 
@@ -943,12 +1084,16 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   #projects .project-rich-word--strong {
     color: #ffffff;
   }
-}
 
-/* Reflection under active card in corridor */
-@supports (-webkit-box-reflect: below 0) {
-  #projects .project-card[data-active='true'] {
-    -webkit-box-reflect: below 4px linear-gradient(to bottom, transparent 66%, rgba(255, 255, 255, 0.18));
+  .project-card-btn,
+  .project-card-btn-icon,
+  #projects .project-card-floor-glow {
+    transition: none !important;
+  }
+
+  .project-card-btn--primary:hover,
+  .project-card-btn:hover .project-card-btn-icon {
+    transform: none !important;
   }
 }
 
@@ -1086,28 +1231,4 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   .project-details-drawer {
     transition: none !important;
   }
-  #projects .projects-marquee-arrow {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-
-/* Marquee Scene Outlined Row & Scroll Hint Arrow */
-#projects .projects-marquee-outline {
-  color: transparent;
-  -webkit-text-stroke: 2px #a99bff;
-}
-
-@keyframes projectsMarqueeArrowBounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(5px);
-  }
-}
-
-#projects .projects-marquee-arrow {
-  animation: projectsMarqueeArrowBounce 1.5s ease-in-out infinite;
 }

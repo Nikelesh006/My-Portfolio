@@ -5,7 +5,6 @@ import ProjectCard from './ProjectCard';
 import ProjectDetailsDrawer from './ProjectDetailsDrawer';
 import DominoLettering from './DominoLettering';
 import StarBorder from './StarBorder';
-import MarqueeScene from './MarqueeScene';
 import { PROJECTS } from '../data/projects';
 
 export const THEME = {
@@ -33,7 +32,6 @@ export const SCENES = [
     project: p,
     projectIndex: idx
   })),
-  { type: 'marquee', label: '3D skills' },
   { type: 'dhoni', label: 'Dhoni gallery' }
 ];
 
@@ -274,10 +272,6 @@ export default function ProjectsSection({ className = '' }) {
   const trackRef = useRef(null);
   const stageRef = useRef(null);
   const introLayerRef = useRef(null);
-  const marqueeLayerRef = useRef(null);
-  const marqueeRowARef = useRef(null);
-  const marqueeRowBRef = useRef(null);
-  const marqueeAnimsRef = useRef({ animA: null, animB: null });
   const dhoniLayerRef = useRef(null);
 
   const cardRefs = useRef([]);
@@ -387,8 +381,8 @@ export default function ProjectsSection({ className = '' }) {
       const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
       const st = tiltStateRef.current[index];
       if (!st) return;
-      st.tx = -ny * 5;
-      st.ty = nx * 5;
+      st.tx = -ny * 4;
+      st.ty = nx * 4;
       st.gx = ((e.clientX - rect.left) / rect.width) * 100;
       st.gy = ((e.clientY - rect.top) / rect.height) * 100;
       st.hover = true;
@@ -420,8 +414,6 @@ export default function ProjectsSection({ className = '' }) {
     let lastScrollY = window.scrollY;
     let lastScrollTime = performance.now();
     let velocity = 0;
-    let marqueeRate = 1;
-    let marqueePaused = false;
 
     const computeTargetP = () => {
       const vh = window.innerHeight || 900;
@@ -520,58 +512,7 @@ export default function ProjectsSection({ className = '' }) {
         counterRef.current.style.opacity = isProjScene ? '1' : '0';
       }
 
-      // 3. MARQUEE SCENE (index PROJECT_SCENES.length + 1)
-      const marqueeIdx = PROJECT_SCENES.length + 1;
-      const dMarquee = marqueeIdx - currentP;
-      if (marqueeLayerRef.current) {
-        const z = -dMarquee * DEPTH;
-        const scale = dMarquee < 0 ? 1 + clamp(-dMarquee, 0, 1) * 0.1 : 1 - clamp(dMarquee, 0, 1) * 0.12;
-        let opacity = 1;
-        if (dMarquee < -0.15) {
-          opacity = clamp(1 - (-dMarquee - 0.15) / 0.75, 0, 1);
-        } else if (dMarquee > 1.0) {
-          opacity = clamp(1 - (dMarquee - 1.0) / 1.2, 0, 1);
-        }
-        marqueeLayerRef.current.style.transform = `translate3d(0, 0, ${z.toFixed(1)}px) scale(${scale.toFixed(4)})`;
-        marqueeLayerRef.current.style.opacity = opacity.toFixed(3);
-        marqueeLayerRef.current.style.visibility = opacity <= 0.005 ? 'hidden' : 'visible';
-        marqueeLayerRef.current.style.pointerEvents = Math.abs(dMarquee) < 0.5 ? 'auto' : 'none';
-
-        const enterT = clamp(1 - Math.abs(dMarquee) / 1.2, 0, 1);
-        if (marqueeRowARef.current) {
-          marqueeRowARef.current.style.transform = `translateX(${((1 - enterT) * -8).toFixed(2)}vw)`;
-          marqueeRowARef.current.style.opacity = enterT.toFixed(3);
-        }
-        if (marqueeRowBRef.current) {
-          marqueeRowBRef.current.style.transform = `translateX(${((1 - enterT) * 8).toFixed(2)}vw)`;
-          marqueeRowBRef.current.style.opacity = (0.7 * enterT).toFixed(3);
-        }
-      }
-
-      // Web Animations API playback rate + pause/resume when |d| > 1.4
-      const { animA, animB } = marqueeAnimsRef.current;
-      if (animA && animB) {
-        if (Math.abs(dMarquee) > 1.4) {
-          if (!marqueePaused) {
-            animA.pause();
-            animB.pause();
-            marqueePaused = true;
-          }
-        } else {
-          if (marqueePaused) {
-            animA.play();
-            animB.play();
-            marqueePaused = false;
-          }
-          const targetRate = 1 + Math.min(Math.abs(velocity) / 1400, 3.5);
-          marqueeRate += (targetRate - marqueeRate) * 0.12;
-          if (Math.abs(marqueeRate - 1) < 0.01 && targetRate === 1) marqueeRate = 1;
-          animA.updatePlaybackRate?.(marqueeRate);
-          animB.updatePlaybackRate?.(marqueeRate);
-        }
-      }
-
-      // 4. DHONI SCENE (last index SCENES.length - 1)
+      // 3. DHONI SCENE (last index SCENES.length - 1)
       const dhoniIdx = SCENES.length - 1;
       if (dhoniLayerRef.current) {
         const dDhoni = dhoniIdx - currentP;
@@ -627,9 +568,10 @@ export default function ProjectsSection({ className = '' }) {
               : '';
         }
         if (glareEl) {
-          glareEl.style.opacity = st.hover ? '0.65' : '0';
+          glareEl.style.opacity = st.hover ? '1' : '0';
           if (st.hover) {
-            glareEl.style.background = `radial-gradient(circle at ${st.gx.toFixed(1)}% ${st.gy.toFixed(1)}%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 55%)`;
+            glareEl.style.setProperty('--mx', `${st.gx.toFixed(1)}%`);
+            glareEl.style.setProperty('--my', `${st.gy.toFixed(1)}%`);
           }
         }
       }
@@ -637,8 +579,7 @@ export default function ProjectsSection({ className = '' }) {
       const stillChanging =
         Math.abs(targetP - currentP) > 0.0005 ||
         Math.abs(velocity) > 5 ||
-        tiltMoving ||
-        Math.abs(marqueeRate - 1) > 0.02;
+        tiltMoving;
 
       if (isVisible && stillChanging) {
         rafId = requestAnimationFrame(renderFrame);
@@ -802,26 +743,12 @@ export default function ProjectsSection({ className = '' }) {
                     onFocusCard={handleFocusCard}
                     onTiltMove={handleTiltMove}
                     onTiltLeave={handleTiltLeave}
-                    className="absolute left-1/2 top-[50%]"
-                    style={{ width: CARD_W }}
+                    className="absolute left-1/2 top-[52%]"
+                    style={{ '--card-w': CARD_W }}
                   />
                 ))}
 
-                {/* Scene N+1: Marquee ("Explore my Three.js animation skills") */}
-                <div
-                  ref={marqueeLayerRef}
-                  className="absolute inset-0 flex items-center justify-center"
-                  style={{ zIndex: 900, willChange: 'transform, opacity' }}
-                >
-                  <MarqueeScene
-                    rowARef={marqueeRowARef}
-                    rowBRef={marqueeRowBRef}
-                    animationsRef={marqueeAnimsRef}
-                    reducedMotion={reducedMotion}
-                  />
-                </div>
-
-                {/* Scene N+2: Dhoni (last) */}
+                {/* Scene N+1: Dhoni (last) */}
                 <div
                   ref={dhoniLayerRef}
                   className="absolute inset-0 flex items-center justify-start pl-[7vw] lg:pl-[9vw]"
@@ -900,13 +827,8 @@ export default function ProjectsSection({ className = '' }) {
             ))}
           </div>
 
-          {/* 3. Marquee */}
-          <div className="my-12 sm:my-16 overflow-hidden">
-            <MarqueeScene reducedMotion={reducedMotion} isMobile />
-          </div>
-
-          {/* 4. Dhoni */}
-          <div className="mt-8 mb-4">
+          {/* 3. Dhoni */}
+          <div className="mt-12 mb-4">
             <DhoniPanel isListMode />
           </div>
         </div>
