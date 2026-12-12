@@ -473,8 +473,9 @@ export default function ProjectsSection({ className = '' }) {
         const centerEase = clamp(1 - absD / 0.5, 0, 1);
 
         const z = -d * DEPTH;
+        const activeX = 18;
         const spreadX = side * SIDE * clamp(absD, 0, 1.6);
-        const x = spreadX * (1 - centerEase);
+        const x = side * activeX * centerEase + spreadX * (1 - centerEase);
         const y = -1.2 * d;
         const rotY = -side * TILT * clamp(d, 0, 1.4) * (1 - centerEase);
         const scale = 0.86 + 0.14 * centerEase;
