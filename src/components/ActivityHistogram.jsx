@@ -41,11 +41,11 @@ export const ACTIVITY = [
 ];
 
 export const HISTOGRAM_COLORS = {
-  idle: '#d9dce2',
-  nearActive: '#b9bec8',
-  selected: '#0a0a0a',
-  baseline: '#e6e8ec',
-  yearTick: '#9aa0ab'
+  idle: '#272a36',
+  nearActive: '#52586b',
+  selected: '#ffffff',
+  baseline: 'rgba(255, 255, 255, 0.14)',
+  yearTick: '#71788a'
 };
 
 const MONTH_NAMES = [
@@ -386,7 +386,7 @@ export default function ActivityHistogram({
                       width={28}
                       height={28}
                       draggable={false}
-                      className="w-6 h-6 sm:w-7 sm:h-7 max-w-none rounded-full object-cover border border-black/15 shadow-sm bg-white block"
+                      className="w-6 h-6 sm:w-7 sm:h-7 max-w-none rounded-full object-cover border border-white/25 shadow-sm bg-[#05060a] block"
                     />
                   </div>
                 )}
@@ -452,10 +452,10 @@ export default function ActivityHistogram({
             isCrossFading ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <span className="font-semibold text-neutral-900">
+          <span className="font-semibold text-white">
             {formatMonth(displayedItem?.month)}
           </span>
-          <span className="text-neutral-500">
+          <span className="text-neutral-400">
             · {displayedItem?.count} {unit}
           </span>
         </div>

@@ -504,15 +504,6 @@ export default function ProjectsSection({ className = '' }) {
 
       activeProjectRef.current = nearestProjIdx;
 
-      // Project counter (only visible on project scenes)
-      if (counterRef.current) {
-        const isProjScene = SCENES[nearestScene]?.type === 'project';
-        const idxStr = String(nearestProjIdx + 1).padStart(2, '0');
-        const totStr = String(PROJECT_SCENES.length).padStart(2, '0');
-        counterRef.current.textContent = `${idxStr} / ${totStr}`;
-        counterRef.current.style.opacity = isProjScene ? '1' : '0';
-      }
-
       // 3. DHONI SCENE (last index SCENES.length - 1)
       const dhoniIdx = SCENES.length - 1;
       if (dhoniLayerRef.current) {
@@ -697,12 +688,6 @@ export default function ProjectsSection({ className = '' }) {
             {/* Heading + Project Counter */}
             <div className="projects-heading-wrap relative z-30 shrink-0 flex flex-col items-center">
               <SectionHeading text="Projects" />
-              <span
-                ref={counterRef}
-                className="font-mono text-xs tracking-widest text-[#a1a1aa] mt-1 transition-opacity duration-200"
-              >
-                01 / {String(PROJECT_SCENES.length).padStart(2, '0')}
-              </span>
             </div>
 
             {/* 3D Corridor Viewport */}

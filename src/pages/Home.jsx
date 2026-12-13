@@ -75,7 +75,9 @@ export default function Home() {
   const [isDesktopNav, setIsDesktopNav] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 900px)').matches : true
   );
+  const [isAboutOverNav, setIsAboutOverNav] = useState(false);
   const [isProjectsOverNav, setIsProjectsOverNav] = useState(false);
+  const isDarkNav = isAboutOverNav || isProjectsOverNav;
   const cardRef = useRef(null);
   const navLockRef = useRef(false);
   const navLockCleanupRef = useRef(null);
@@ -325,22 +327,27 @@ export default function Home() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [detectActiveSectionIndex]);
 
-  // Switch navbar to dark theme via IntersectionObserver when Projects stage covers the navbar area
+  // Switch navbar to dark theme via IntersectionObserver when About or Projects covers the navbar area
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
+    const aboutEl = document.getElementById('about');
     const projectsEl = document.getElementById('projects');
-    if (!projectsEl) return undefined;
+    if (!aboutEl && !projectsEl) return undefined;
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsProjectsOverNav(entry.isIntersecting);
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === aboutEl) setIsAboutOverNav(entry.isIntersecting);
+          if (entry.target === projectsEl) setIsProjectsOverNav(entry.isIntersecting);
+        }
       },
       {
         rootMargin: '0px 0px -92% 0px',
         threshold: 0
       }
     );
-    observer.observe(projectsEl);
+    if (aboutEl) observer.observe(aboutEl);
+    if (projectsEl) observer.observe(projectsEl);
     return () => observer.disconnect();
   }, []);
 
@@ -508,7 +515,7 @@ export default function Home() {
 
       {/* ================= 1. FIXED TOP NAVBAR ================= */}
       <header
-        data-theme={isProjectsOverNav ? 'dark' : undefined}
+        data-theme={isDarkNav ? 'dark' : undefined}
         data-scrolled={
           isScrolled || activeSection === 'about' || activeSection === 'skills' || activeSection === 'projects'
             ? 'true'
@@ -544,7 +551,7 @@ export default function Home() {
               items={NAV_ITEMS}
               activeIndex={activeIndex}
               onChange={handleGooeyChange}
-              theme={isProjectsOverNav ? 'dark' : 'light'}
+              theme={isDarkNav ? 'dark' : 'light'}
               color={PILL_COLOR}
               colors={GOOEY_COLORS}
               size="md"

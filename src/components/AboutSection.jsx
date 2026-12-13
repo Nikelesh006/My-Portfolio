@@ -81,11 +81,11 @@ export default function AboutSection({ className = '' }) {
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`about-section-container relative w-full bg-white text-neutral-900 select-none ${className}`}
+      className={`about-section-container relative w-full bg-[#05060a] text-white select-none ${className}`}
     >
       {/* 1. Centered Ambient Radial Aura Glow (Purple / Indigo) */}
       <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] max-w-[650px] h-[340px] rounded-full pointer-events-none opacity-40 blur-[95px] transition-transform duration-300 ease-out will-change-transform"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] max-w-[650px] h-[340px] rounded-full pointer-events-none opacity-65 blur-[95px] transition-transform duration-300 ease-out will-change-transform"
         style={{
           background:
             'radial-gradient(circle, rgba(147, 51, 234, 0.16) 0%, rgba(59, 130, 246, 0.08) 45%, transparent 70%)',
@@ -128,7 +128,7 @@ export default function AboutSection({ className = '' }) {
         >
           {/* Greeting */}
           <div className="mb-2 sm:mb-[clamp(10px,2vh,22px)]">
-            <h3 className="text-[clamp(22px,5.8vw,28px)] sm:text-[clamp(26px,4.4vh,52px)] font-bold text-black tracking-tight leading-snug">
+            <h3 className="text-[clamp(22px,5.8vw,28px)] sm:text-[clamp(26px,4.4vh,52px)] font-bold text-white tracking-tight leading-snug">
               Hi, I'm Nikelesh.
             </h3>
           </div>
@@ -141,7 +141,7 @@ export default function AboutSection({ className = '' }) {
                 <span
                   key={idx}
                   className={`inline-block mr-[0.26em] sm:mr-[0.28em] transition-colors duration-200 ${
-                    item.bold ? 'font-bold text-black' : 'font-normal text-neutral-500'
+                    item.bold ? 'font-bold text-white' : 'font-normal text-neutral-400'
                   }`}
                 >
                   {item.text}
@@ -156,8 +156,8 @@ export default function AboutSection({ className = '' }) {
                   key={idx}
                   className={`inline-block mr-[0.26em] sm:mr-[0.28em] transition-colors duration-200 ${
                     item.dim
-                      ? 'font-normal text-neutral-400 hover:text-neutral-600'
-                      : 'font-normal text-neutral-500'
+                      ? 'font-normal text-neutral-500 hover:text-neutral-300'
+                      : 'font-normal text-neutral-400'
                   }`}
                 >
                   {item.isLink ? (
@@ -165,7 +165,7 @@ export default function AboutSection({ className = '' }) {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-black font-bold underline underline-offset-4 sm:underline-offset-8 decoration-neutral-300 hover:decoration-black hover:text-black transition-colors cursor-pointer"
+                      className="text-white font-bold underline underline-offset-4 sm:underline-offset-8 decoration-white/30 hover:decoration-white hover:text-white transition-colors cursor-pointer"
                     >
                       {item.text}
                     </a>

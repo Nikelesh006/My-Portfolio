@@ -13,6 +13,7 @@ export const PROJECTS = [
     role: 'Full-stack developer',
     links: { live: 'https://www.megasifi.shop', code: '' },
     image: '/projects/megasifi.webp',
+    backImage: '/projects/megasifi-back.png',
     accent: '#8b7bff',
     details: [
       'PLACEHOLDER: what you built with **key technical highlights**',
@@ -32,6 +33,7 @@ export const PROJECTS = [
     role: 'Backend developer',
     links: { live: '', code: '' },
     image: '/projects/planet-mini.webp',
+    backImage: '/projects/planet-mini-back.png',
     accent: '#2dd4bf',
     details: [
       'Order notifications to the **admin** and the **customer** after a successful **Razorpay payment**',
@@ -52,6 +54,7 @@ export const PROJECTS = [
     role: 'Full-stack developer',
     links: { live: 'https://synergy-dusky-theta.vercel.app/', code: '' },
     image: '/projects/synergy-tech-labs.webp',
+    backImage: '/projects/synergy-back.png',
     accent: '#fb7185',
     details: ['PLACEHOLDER']
   }
