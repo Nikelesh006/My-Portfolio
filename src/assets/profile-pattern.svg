@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <!-- Center </> glyph -->
+  <path
+    d="M48 52 L40 60 L48 68 M64 49 L56 71 M72 52 L80 60 L72 68"
+    stroke="#ffffff"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Four interlocking corner dots -->
+  <circle cx="18" cy="18" r="2.5" fill="#ffffff" />
+  <circle cx="102" cy="18" r="2.5" fill="#ffffff" />
+  <circle cx="18" cy="102" r="2.5" fill="#ffffff" />
+  <circle cx="102" cy="102" r="2.5" fill="#ffffff" />
+  <!-- Thin diagonal line segments in two opposite corners -->
+  <line x1="8" y1="22" x2="22" y2="8" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+  <line x1="98" y1="112" x2="112" y2="98" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
+</svg>

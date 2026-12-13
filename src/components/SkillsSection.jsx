@@ -217,7 +217,6 @@ function SkillsContent({ className = '' }) {
                 direction={group.direction}
                 speed={isMobile ? Math.round(group.speed * 0.55) : group.speed}
                 hoverSpeed={0}
-                focus={0.5}
                 scaleOnHover
                 labels="none"
                 draggable
