@@ -115,7 +115,7 @@ body {
 
 #home .hero-profile {
   order: 2;
-  width: min(78vw, 340px);
+  width: min(70vw, 306px);
   margin: 3vh auto 0;
   z-index: 2;
   pointer-events: auto;
@@ -170,7 +170,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    justify-content: flex-end;
+    justify-content: center;
     z-index: 2;
     pointer-events: auto;
   }
@@ -184,7 +184,7 @@ body {
 
   #home .hero-profile {
     order: initial;
-    width: clamp(300px, calc((100dvh - var(--nav-h, 72px) - 22vh) / 1.25), var(--card-max, 420px));
+    width: clamp(270px, calc((100dvh - var(--nav-h, 72px) - 22vh) * 0.9 / 1.25), var(--card-max, 378px));
     margin: 0;
   }
 
@@ -203,7 +203,7 @@ body {
 
 @media (min-width: 900px) and (max-width: 1099px) {
   #home .hero-profile {
-    width: clamp(260px, 30vw, 320px);
+    width: clamp(234px, 27vw, 288px);
   }
 }
 
@@ -455,7 +455,8 @@ body {
   }
 }
 
-@media (max-width: 799px), (max-height: 699px) {
+@media (max-width: 799px),
+(max-height: 699px) {
   .about-section-container {
     height: auto !important;
     min-height: 100dvh !important;
@@ -501,13 +502,15 @@ body {
   }
 }
 
-@media (max-width: 899px), (max-height: 699px) {
+@media (max-width: 899px),
+(max-height: 699px) {
   .skills-section-container {
     height: auto !important;
     min-height: 100dvh !important;
     overflow: visible !important;
     padding-bottom: 2vh !important;
   }
+
   .skills-groups-wrapper {
     gap: 0.5vh !important;
     justify-content: space-evenly !important;
@@ -574,17 +577,15 @@ body {
   padding: 1.5px;
   pointer-events: none;
   z-index: 0;
-  background: conic-gradient(
-    from 90deg at 50% 50%,
-    #fff 0deg,
-    rgba(110, 125, 160, 0.34) 45deg,
-    rgba(110, 125, 160, 0.18) 95deg,
-    #fff 135deg,
-    rgba(110, 125, 160, 0.18) 205deg,
-    rgba(110, 125, 160, 0.34) 255deg,
-    #fff 315deg,
-    #fff 360deg
-  );
+  background: conic-gradient(from 90deg at 50% 50%,
+      #fff 0deg,
+      rgba(110, 125, 160, 0.34) 45deg,
+      rgba(110, 125, 160, 0.18) 95deg,
+      #fff 135deg,
+      rgba(110, 125, 160, 0.18) 205deg,
+      rgba(110, 125, 160, 0.34) 255deg,
+      #fff 315deg,
+      #fff 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -631,6 +632,7 @@ body {
   0% {
     background-position: -120% 0, 0 0, 0 0;
   }
+
   100% {
     background-position: 220% 0, 0 0, 0 0;
   }
@@ -646,6 +648,7 @@ body {
   #skills .skill-tile {
     -webkit-box-reflect: below 3px linear-gradient(to bottom, transparent 62%, rgba(255, 255, 255, 0.32));
   }
+
   #skills .skill-tile--smoked {
     -webkit-box-reflect: below 3px linear-gradient(to bottom, transparent 62%, rgba(255, 255, 255, 0.22));
   }
@@ -664,6 +667,7 @@ body {
     pointer-events: none;
     background: radial-gradient(ellipse at center, rgba(30, 40, 80, 0.14) 0%, transparent 72%);
   }
+
   #skills .logoloop__node:has(.skill-tile--smoked)::after {
     background: radial-gradient(ellipse at center, rgba(10, 14, 30, 0.28) 0%, transparent 72%);
   }
@@ -686,17 +690,15 @@ body {
 /* Active Rim Shine & Soft Glass Glow (always in glass color, never logo brand color) */
 #skills .skill-tile:hover::before,
 #skills .skill-tile:focus-visible::before {
-  background: conic-gradient(
-    from 90deg at 50% 50%,
-    #ffffff 0deg,
-    rgba(110, 125, 160, 0.42) 45deg,
-    rgba(110, 125, 160, 0.22) 95deg,
-    #ffffff 135deg,
-    rgba(110, 125, 160, 0.22) 205deg,
-    rgba(110, 125, 160, 0.42) 255deg,
-    #ffffff 315deg,
-    #ffffff 360deg
-  );
+  background: conic-gradient(from 90deg at 50% 50%,
+      #ffffff 0deg,
+      rgba(110, 125, 160, 0.42) 45deg,
+      rgba(110, 125, 160, 0.22) 95deg,
+      #ffffff 135deg,
+      rgba(110, 125, 160, 0.22) 205deg,
+      rgba(110, 125, 160, 0.42) 255deg,
+      #ffffff 315deg,
+      #ffffff 360deg);
 }
 
 #skills .skill-tile:hover,
@@ -749,17 +751,15 @@ body {
 }
 
 #skills .skill-tile--smoked::before {
-  background: conic-gradient(
-    from 90deg at 50% 50%,
-    #fff 0deg,
-    rgba(255, 255, 255, 0.22) 45deg,
-    rgba(255, 255, 255, 0.22) 95deg,
-    #fff 135deg,
-    rgba(255, 255, 255, 0.22) 205deg,
-    rgba(255, 255, 255, 0.22) 255deg,
-    #fff 315deg,
-    #fff 360deg
-  );
+  background: conic-gradient(from 90deg at 50% 50%,
+      #fff 0deg,
+      rgba(255, 255, 255, 0.22) 45deg,
+      rgba(255, 255, 255, 0.22) 95deg,
+      #fff 135deg,
+      rgba(255, 255, 255, 0.22) 205deg,
+      rgba(255, 255, 255, 0.22) 255deg,
+      #fff 315deg,
+      #fff 360deg);
 }
 
 #skills .skill-tile--smoked::after {
@@ -775,17 +775,15 @@ body {
 
 #skills .skill-tile--smoked:hover::before,
 #skills .skill-tile--smoked:focus-visible::before {
-  background: conic-gradient(
-    from 90deg at 50% 50%,
-    #fff 0deg,
-    rgba(255, 255, 255, 0.34) 45deg,
-    rgba(255, 255, 255, 0.26) 95deg,
-    #fff 135deg,
-    rgba(255, 255, 255, 0.26) 205deg,
-    rgba(255, 255, 255, 0.34) 255deg,
-    #fff 315deg,
-    #fff 360deg
-  );
+  background: conic-gradient(from 90deg at 50% 50%,
+      #fff 0deg,
+      rgba(255, 255, 255, 0.34) 45deg,
+      rgba(255, 255, 255, 0.26) 95deg,
+      #fff 135deg,
+      rgba(255, 255, 255, 0.26) 205deg,
+      rgba(255, 255, 255, 0.34) 255deg,
+      #fff 315deg,
+      #fff 360deg);
 }
 
 #skills .skill-tile--smoked:hover,
@@ -822,13 +820,16 @@ body {
   #skills .skill-tile {
     transition: none !important;
   }
+
   #skills .skill-tile:hover,
   #skills .skill-tile:focus-visible {
     transform: none !important;
   }
+
   #skills .skill-tile::after {
     animation: none !important;
   }
+
   #skills .skill-tile svg,
   #skills .hover-detail-content {
     animation: none !important;
@@ -964,11 +965,9 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
 }
 
 #projects .project-card-glare {
-  background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.1),
-    transparent 62%
-  );
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.1),
+      transparent 62%);
   mix-blend-mode: soft-light;
 }
 
@@ -984,11 +983,9 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   opacity: 0;
   transition: opacity 250ms ease;
   background:
-    radial-gradient(
-      ellipse at center,
+    radial-gradient(ellipse at center,
       color-mix(in srgb, var(--accent, #8b7bff) 38%, transparent) 0%,
-      transparent 70%
-    ),
+      transparent 70%),
     radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, transparent 65%);
 }
 
@@ -997,17 +994,15 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
 }
 
 #projects .project-card::before {
-  background: conic-gradient(
-    from 90deg at 50% 50%,
-    rgba(255, 255, 255, 0.85) 0deg,
-    rgba(255, 255, 255, 0.16) 45deg,
-    rgba(255, 255, 255, 0.16) 95deg,
-    rgba(255, 255, 255, 0.85) 135deg,
-    rgba(255, 255, 255, 0.16) 205deg,
-    rgba(255, 255, 255, 0.16) 255deg,
-    rgba(255, 255, 255, 0.85) 315deg,
-    rgba(255, 255, 255, 0.85) 360deg
-  );
+  background: conic-gradient(from 90deg at 50% 50%,
+      rgba(255, 255, 255, 0.85) 0deg,
+      rgba(255, 255, 255, 0.16) 45deg,
+      rgba(255, 255, 255, 0.16) 95deg,
+      rgba(255, 255, 255, 0.85) 135deg,
+      rgba(255, 255, 255, 0.16) 205deg,
+      rgba(255, 255, 255, 0.16) 255deg,
+      rgba(255, 255, 255, 0.85) 315deg,
+      rgba(255, 255, 255, 0.85) 360deg);
 }
 
 #projects .project-card::after {
@@ -1027,26 +1022,22 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
 }
 
 #projects .project-card[data-active='true']::before {
-  background: conic-gradient(
-    from 90deg at 50% 50%,
-    rgba(255, 255, 255, 0.95) 0deg,
-    rgba(255, 255, 255, 0.22) 45deg,
-    rgba(255, 255, 255, 0.18) 95deg,
-    rgba(255, 255, 255, 0.95) 135deg,
-    rgba(255, 255, 255, 0.18) 205deg,
-    rgba(255, 255, 255, 0.22) 255deg,
-    rgba(255, 255, 255, 0.95) 315deg,
-    rgba(255, 255, 255, 0.95) 360deg
-  );
+  background: conic-gradient(from 90deg at 50% 50%,
+      rgba(255, 255, 255, 0.95) 0deg,
+      rgba(255, 255, 255, 0.22) 45deg,
+      rgba(255, 255, 255, 0.18) 95deg,
+      rgba(255, 255, 255, 0.95) 135deg,
+      rgba(255, 255, 255, 0.18) 205deg,
+      rgba(255, 255, 255, 0.22) 255deg,
+      rgba(255, 255, 255, 0.95) 315deg,
+      rgba(255, 255, 255, 0.95) 360deg);
 }
 
 #projects .project-card[data-active='true']::after {
   background-image:
-    radial-gradient(
-      circle at 11% 9%,
+    radial-gradient(circle at 11% 9%,
       rgba(255, 255, 255, 0.32) 0,
-      rgba(255, 255, 255, 0) 24%
-    ),
+      rgba(255, 255, 255, 0) 24%),
     radial-gradient(circle at 91% 93%, rgba(255, 255, 255, 0.24) 0, rgba(255, 255, 255, 0) 18%);
 }
 
@@ -1263,6 +1254,7 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   0% {
     background-position: -120% 0, 0 0;
   }
+
   100% {
     background-position: 220% 0, 0 0;
   }
@@ -1310,6 +1302,7 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
     transform: none !important;
     transition: none !important;
   }
+
   #projects .projects-closing-label,
   #projects .projects-closing-word,
   #projects .projects-closing-actions {
@@ -1317,10 +1310,34 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
     transform: none !important;
     transition: none !important;
   }
+
   #projects .projects-closing-word--front {
     animation: none !important;
   }
+
   .project-details-drawer {
     transition: none !important;
   }
+}
+
+/* Ensure AccordionGallery media fills expanded panel even when measured inside a 3D-scaled corridor layer */
+@media (min-width: 521px) {
+  .planet-mini-accordion .ag-panel__media {
+    width: max(var(--ag-media-size, 640px), 640px);
+  }
+}
+
+/* Keep Planet Mini gallery images bright and crisp on dark stage */
+.planet-mini-accordion .ag-panel--active .ag-panel__overlay {
+  background: linear-gradient(180deg, transparent 70%, rgba(5, 8, 20, 0.56) 100%);
+}
+
+.planet-mini-accordion .ag-panel:not(.ag-panel--active) .ag-panel__overlay {
+  background:
+    linear-gradient(180deg, transparent 55%, rgba(5, 8, 20, 0.52) 100%),
+    rgba(5, 8, 20, 0.14);
+}
+
+.planet-mini-accordion .ag-panel--active .ag-panel__media img {
+  filter: brightness(1.06) contrast(1.03) saturate(1.06);
 }

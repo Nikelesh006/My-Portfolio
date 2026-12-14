@@ -26,7 +26,7 @@ const PHOTO_POSITION = 'center bottom';
 const PHOTO_MODE = 'color-on-hover';
 const HERO_PAD_X = 'clamp(20px, 2.4vw, 56px)';
 const HERO_PAD_B = 'clamp(20px, 3.4vh, 44px)';
-const CARD_MAX = 420;
+const CARD_MAX = 378;
 const SOCIAL_PLACEMENT = 'right';
 const EMAIL_HREF = 'mailto:nikelesh2006@gmail.com';
 
@@ -839,10 +839,15 @@ export default function Home() {
                       target={item.isExternal ? '_blank' : undefined}
                       rel={item.isExternal ? 'noopener noreferrer' : undefined}
                       aria-label={item.name}
-                      title={item.name}
-                      className="group inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/90 backdrop-blur-sm border border-neutral-200/90 shadow-[0_2px_6px_rgba(0,0,0,0.03)] text-neutral-600 hover:text-black hover:border-neutral-400 hover:-translate-y-0.5 transition-all duration-200"
+                      className="group relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#0a0a0a] border border-[#0a0a0a] shadow-xs text-white hover:bg-neutral-800 hover:-translate-y-0.5 transition-all duration-200"
                     >
                       <Icon className="w-[18px] h-[18px] shrink-0 transition-colors" />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 translate-y-1 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-200 px-2.5 py-1 rounded-full bg-[#0a0a0a] text-white text-[11px] font-semibold tracking-wide whitespace-nowrap shadow-sm border border-white/15 z-20"
+                      >
+                        {item.name}
+                      </span>
                     </a>
                   );
                 })}

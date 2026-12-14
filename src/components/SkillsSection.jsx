@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from 'react';
 import SectionHeading from './SectionHeading';
 import LogoLoop from './LogoLoop';
 import SkillTile from './SkillTile';
-import HoverDetailLine from './HoverDetailLine';
 import FilterChips from './FilterChips';
 import { SkillsProvider } from '../context/SkillsContext';
 import { SKILL_GROUPS, toLogoItems } from '../data/skillsLogos';
@@ -231,9 +230,6 @@ function SkillsContent({ className = '' }) {
             </div>
           );
         })}
-
-        {/* 5. Hover Detail Line ("what I used it for") */}
-        <HoverDetailLine hoverColor={HOVER_COLOR} />
       </div>
     </section>
   );

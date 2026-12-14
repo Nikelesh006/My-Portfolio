@@ -15,7 +15,10 @@ export default function ProjectCard({
   className = '',
   isListMode = false
 }) {
-  const isEven = index % 2 === 0;
+  const isCardLeft =
+    project.id === 'megasifi' || project.id === 'synergy-tech-labs'
+      ? false
+      : index % 2 === 0;
   const displayName = DISPLAY_NAMES[project.id] || project.title.toUpperCase();
 
   return (
@@ -33,7 +36,7 @@ export default function ProjectCard({
       <div
         className={
           isListMode
-            ? `w-[85%] sm:w-[70%] flex flex-col gap-3 ${isEven ? 'mr-auto' : 'ml-auto'}`
+            ? `w-[85%] sm:w-[70%] flex flex-col gap-3 ${isCardLeft ? 'mr-auto' : 'ml-auto'}`
             : 'relative w-[var(--card-w)] h-[clamp(380px,62vh,600px)]'
         }
       >
@@ -45,7 +48,7 @@ export default function ProjectCard({
           }
         >
           <Lanyard
-            frontImage={project.image}
+            frontImage={project.backImage}
             backImage={project.backImage}
             imageFit="cover"
             cardColor="#121624"
@@ -67,13 +70,13 @@ export default function ProjectCard({
           />
         </div>
 
-        {/* Bold stylish project title in the open space beside the ID card */}
+        {/* Bold stylish project title, 3-line summary & stack details beside the ID card */}
         <div
           className={
             isListMode
-              ? `px-2 ${isEven ? 'text-left' : 'text-right'}`
+              ? `px-2 ${isCardLeft ? 'text-left' : 'text-right'}`
               : `pointer-events-none absolute top-1/2 -translate-y-1/2 w-[32vw] max-w-[540px] ${
-                  isEven
+                  isCardLeft
                     ? 'left-[calc(100%+clamp(16px,2.2vw,40px))] text-left'
                     : 'right-[calc(100%+clamp(16px,2.2vw,40px))] text-right'
                 }`
@@ -81,7 +84,7 @@ export default function ProjectCard({
         >
           <div
             className={`font-mono text-[11px] sm:text-[12px] tracking-[0.22em] uppercase mb-2 flex items-center gap-2 ${
-              isEven ? 'justify-start' : 'justify-end'
+              isCardLeft ? 'justify-start' : 'justify-end'
             }`}
             style={{ color: project.accent }}
           >

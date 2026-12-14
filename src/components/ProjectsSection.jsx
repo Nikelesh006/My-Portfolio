@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import ProjectCard from './ProjectCard';
 import ProjectDetailsDrawer from './ProjectDetailsDrawer';
 import DominoLettering from './DominoLettering';
 import StarBorder from './StarBorder';
+import AccordionGallery from './AccordionGallery';
 import { PROJECTS } from '../data/projects';
 
 export const THEME = {
@@ -22,16 +23,213 @@ export const SIDE = 26; // vw
 export const TILT = 16; // deg
 export const CARD_W = 'clamp(320px, 46vw, 760px)';
 
+const SYNERGY_GALLERY_ITEMS = [
+  {
+    image: '/projects/synergy-1.jpg',
+    label: 'Development Boards',
+    alt: 'Synergy Tech Labs custom development boards hero'
+  },
+  {
+    image: '/projects/synergy-2.jpg',
+    label: 'IoT Controllers',
+    alt: 'Synergy IoT smart board controllers catalog'
+  },
+  {
+    image: '/projects/synergy-3.jpg',
+    label: 'Tutorials & Guides',
+    alt: 'Synergy hands-on embedded systems tutorials'
+  },
+  {
+    image: '/projects/synergy-4.jpg',
+    label: 'All Products',
+    alt: 'Synergy Tech Labs filtered product catalog'
+  }
+];
+
+const MEGASIFI_GALLERY_ITEMS = [
+  {
+    image: '/projects/megasifi-1.jpg',
+    label: 'Storefront',
+    alt: 'Megasifi homepage F1 collections hero'
+  },
+  {
+    image: '/projects/megasifi-2.jpg',
+    label: 'Popular Products',
+    alt: 'Megasifi popular products catalog grid'
+  },
+  {
+    image: '/projects/megasifi-3.jpg',
+    label: 'Men Collection',
+    alt: 'Megasifi men category and products'
+  },
+  {
+    image: '/projects/megasifi-4.jpg',
+    label: 'FAQ & Support',
+    alt: 'Megasifi frequently asked questions page'
+  }
+];
+
+const PLANET_MINI_GALLERY_ITEMS = [
+  {
+    image: '/projects/planet-mini-1.jpg',
+    label: 'Storefront',
+    alt: 'Planet Mini homepage hero banner'
+  },
+  {
+    image: '/projects/planet-mini-2.jpg',
+    label: 'Shop by Style',
+    alt: 'Planet Mini shop by style categories'
+  },
+  {
+    image: '/projects/planet-mini-3.jpg',
+    label: 'Custom Gift Kit',
+    alt: 'Planet Mini build your own gift kit'
+  },
+  {
+    image: '/projects/planet-mini-4.jpg',
+    label: 'Collections',
+    alt: 'Planet Mini product filters and accessories'
+  }
+];
+
+const GALLERY_CONFIG = {
+  megasifi: {
+    eyebrow: 'Live E-Commerce Platform',
+    title: 'Megasifi',
+    accent: '#8b7bff',
+    description:
+      'A sleek, high-conversion modern e-commerce storefront featuring curated style collections, category browsing, wishlist & cart flows, and real-time Node.js + MongoDB APIs.',
+    tags: ['Node.js', 'Express', 'MongoDB', 'React'],
+    liveUrl: 'https://www.megasifi.shop',
+    items: MEGASIFI_GALLERY_ITEMS
+  },
+  'planet-mini': {
+    eyebrow: 'Live E-Commerce Storefront',
+    title: 'Planet Mini',
+    accent: '#2dd4bf',
+    description:
+      'A soft muslin baby essentials storefront featuring custom gift kit building, Razorpay checkout, and automated WhatsApp Cloud API order alerts for both admin and customers.',
+    tags: ['Node.js', 'Razorpay', 'WhatsApp Cloud API', 'React'],
+    liveUrl: 'https://planetmini.in',
+    items: PLANET_MINI_GALLERY_ITEMS
+  },
+  'synergy-tech-labs': {
+    eyebrow: 'Embedded Systems & IoT Platform',
+    title: 'Synergy Tech Labs',
+    accent: '#f5a524',
+    description:
+      'A modern hardware and IoT commerce platform featuring custom development boards, faceted product filtering, hands-on tutorials, and bulk GST ordering.',
+    tags: ['React', 'IoT Hardware', 'Tailwind CSS', 'Vite'],
+    liveUrl: 'https://synergy-dusky-theta.vercel.app/',
+    items: SYNERGY_GALLERY_ITEMS
+  }
+};
+
+function ProjectGalleryBlock({ config }) {
+  return (
+    <div className="w-[min(90vw,1320px)] grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.85fr)] items-center gap-8 lg:gap-12">
+      <div className="min-w-0">
+        <AccordionGallery
+          className="planet-mini-accordion"
+          items={config.items}
+          defaultIndex={0}
+          expandRatio={0.62}
+          trigger="hover"
+          height={380}
+          accentColor={config.accent}
+          overlayColor="#050814"
+        />
+      </div>
+
+      <div className="flex flex-col items-start text-left gap-4">
+        <div
+          className="flex items-center gap-2.5 text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em]"
+          style={{ color: config.accent }}
+        >
+          <span
+            className="inline-block w-5 h-[1px] opacity-70"
+            style={{ backgroundColor: config.accent }}
+            aria-hidden="true"
+          />
+          <span>{config.eyebrow}</span>
+        </div>
+
+        <h3
+          className="text-white font-bold tracking-[-0.015em] leading-[1.08]"
+          style={{ fontSize: 'clamp(28px, 2.6vw, 44px)' }}
+        >
+          {config.title}
+        </h3>
+
+        <p
+          className="font-normal leading-[1.65] text-white/75 max-w-[44ch]"
+          style={{ fontSize: 'clamp(14.5px, 1.08vw, 17.5px)' }}
+        >
+          {config.description}
+        </p>
+
+        <div className="flex flex-wrap gap-2 pt-0.5" aria-label="Tech stack">
+          {config.tags.map((tag) => (
+            <span
+              key={tag}
+              className="inline-flex items-center h-8 px-3.5 rounded-full text-[12.5px] font-medium text-white/80 bg-white/[0.06] border border-white/15"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        {config.liveUrl && (
+          <StarBorder
+            as="a"
+            href={config.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            theme="light"
+            backgroundColor="#ffffff"
+            textColor="#0a0a0a"
+            borderColor="rgba(255, 255, 255, 0.35)"
+            color="#ffffff"
+            trailColor={config.accent}
+            radius={999}
+            thickness={1.6}
+            duration={3.4}
+            stars={2}
+            glow={0.95}
+            sparkle
+            className="mt-1 inline-flex items-center gap-2.5 h-11 px-6 rounded-full font-semibold text-[14px] hover:scale-[1.03] active:scale-[0.99] transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+          >
+            <span>Live Demo</span>
+            <ArrowUpRight className="w-4 h-4 stroke-[2.2]" aria-hidden="true" />
+          </StarBorder>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // Single source of truth for corridor & list scene order
 export const SCENES = [
   { type: 'intro', label: 'Intro' },
-  ...PROJECTS.filter((p) => p.id !== 'dhoni').map((p, idx) => ({
-    type: 'project',
-    id: p.id,
-    label: p.title,
-    project: p,
-    projectIndex: idx
-  })),
+  ...PROJECTS.filter((p) => p.id !== 'dhoni').flatMap((p, idx) => {
+    const projectScene = {
+      type: 'project',
+      id: p.id,
+      label: p.title,
+      project: p,
+      projectIndex: idx
+    };
+    if (p.id === 'megasifi') {
+      return [projectScene, { type: 'megasifi-gallery', label: 'Megasifi gallery' }];
+    }
+    if (p.id === 'planet-mini') {
+      return [projectScene, { type: 'planet-mini-gallery', label: 'Planet Mini gallery' }];
+    }
+    if (p.id === 'synergy-tech-labs') {
+      return [projectScene, { type: 'synergy-gallery', label: 'Synergy gallery' }];
+    }
+    return [projectScene];
+  }),
   { type: 'dhoni', label: 'Dhoni gallery' }
 ];
 
@@ -272,6 +470,9 @@ export default function ProjectsSection({ className = '' }) {
   const trackRef = useRef(null);
   const stageRef = useRef(null);
   const introLayerRef = useRef(null);
+  const megasifiGalleryLayerRef = useRef(null);
+  const planetGalleryLayerRef = useRef(null);
+  const synergyGalleryLayerRef = useRef(null);
   const dhoniLayerRef = useRef(null);
 
   const cardRefs = useRef([]);
@@ -457,7 +658,9 @@ export default function ProjectsSection({ className = '' }) {
       let nearestProjDist = Infinity;
 
       for (let i = 0; i < PROJECT_SCENES.length; i++) {
-        const sceneIdx = i + 1;
+        const sceneIdx = SCENES.findIndex(
+          (s) => s.type === 'project' && s.id === PROJECT_SCENES[i].id
+        );
         const el = cardRefs.current[i];
         if (!el) continue;
 
@@ -468,7 +671,8 @@ export default function ProjectsSection({ className = '' }) {
           nearestProjIdx = i;
         }
 
-        const side = i % 2 === 0 ? -1 : 1;
+        const projId = PROJECT_SCENES[i].id;
+        const side = projId === 'megasifi' || projId === 'synergy-tech-labs' ? 1 : i % 2 === 0 ? -1 : 1;
         const isActive = d >= -0.5 && d <= 0.5;
         const centerEase = clamp(1 - absD / 0.5, 0, 1);
 
@@ -503,6 +707,34 @@ export default function ProjectsSection({ className = '' }) {
       }
 
       activeProjectRef.current = nearestProjIdx;
+
+      // 2b. GALLERY SCENES (Megasifi & Planet Mini)
+      const animateGalleryLayer = (layerEl, sceneType) => {
+        const galleryIdx = SCENES.findIndex((s) => s.type === sceneType);
+        if (!layerEl || galleryIdx === -1) return;
+        const dGallery = galleryIdx - currentP;
+        const z = -dGallery * DEPTH;
+        const scale = dGallery < 0 ? 1 + clamp(-dGallery, 0, 1) * 0.1 : 1 - clamp(dGallery, 0, 1) * 0.12;
+        let opacity = 1;
+        let blurPx = 0;
+        if (dGallery < -0.15) {
+          opacity = clamp(1 - (-dGallery - 0.15) / 0.75, 0, 1);
+        } else if (dGallery > 0.25) {
+          const distT = clamp((dGallery - 0.25) / 0.75, 0, 1);
+          opacity = clamp(1 - distT * 0.72 - Math.max(0, dGallery - 1.2) * 0.14, 0.08, 1);
+          blurPx = clamp((dGallery - 0.25) * 18, 0, 22);
+        }
+        layerEl.style.transform = `translate3d(0, 0, ${z.toFixed(1)}px) scale(${scale.toFixed(4)})`;
+        layerEl.style.opacity = opacity.toFixed(3);
+        layerEl.style.filter = blurPx > 0.4 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+        layerEl.style.visibility = opacity <= 0.005 ? 'hidden' : 'visible';
+        layerEl.style.zIndex = String(Math.round(1000 - dGallery * 10));
+        layerEl.style.pointerEvents = Math.abs(dGallery) < 0.5 ? 'auto' : 'none';
+      };
+
+      animateGalleryLayer(megasifiGalleryLayerRef.current, 'megasifi-gallery');
+      animateGalleryLayer(planetGalleryLayerRef.current, 'planet-mini-gallery');
+      animateGalleryLayer(synergyGalleryLayerRef.current, 'synergy-gallery');
 
       // 3. DHONI SCENE (last index SCENES.length - 1)
       const dhoniIdx = SCENES.length - 1;
@@ -734,6 +966,33 @@ export default function ProjectsSection({ className = '' }) {
                   />
                 ))}
 
+                {/* Scene: Megasifi Accordion Gallery (right after Megasifi ID card) */}
+                <div
+                  ref={megasifiGalleryLayerRef}
+                  className="absolute inset-0 flex items-center justify-center px-[5vw]"
+                  style={{ zIndex: 960, willChange: 'transform, opacity' }}
+                >
+                  <ProjectGalleryBlock config={GALLERY_CONFIG.megasifi} />
+                </div>
+
+                {/* Scene: Planet Mini Accordion Gallery (right after Planet Mini ID card) */}
+                <div
+                  ref={planetGalleryLayerRef}
+                  className="absolute inset-0 flex items-center justify-center px-[5vw]"
+                  style={{ zIndex: 920, willChange: 'transform, opacity' }}
+                >
+                  <ProjectGalleryBlock config={GALLERY_CONFIG['planet-mini']} />
+                </div>
+
+                {/* Scene: Synergy Tech Labs Accordion Gallery (right after Synergy ID card) */}
+                <div
+                  ref={synergyGalleryLayerRef}
+                  className="absolute inset-0 flex items-center justify-center px-[5vw]"
+                  style={{ zIndex: 880, willChange: 'transform, opacity' }}
+                >
+                  <ProjectGalleryBlock config={GALLERY_CONFIG['synergy-tech-labs']} />
+                </div>
+
                 {/* Scene N+1: Dhoni (last) */}
                 <div
                   ref={dhoniLayerRef}
@@ -795,22 +1054,34 @@ export default function ProjectsSection({ className = '' }) {
             isListMode
           />
 
-          {/* 2. Project Cards */}
+          {/* 2. Project Cards + Planet Mini Gallery */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mt-4">
-            {PROJECT_SCENES.map(({ project }, index) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                index={index}
-                total={PROJECT_SCENES.length}
-                cardRef={(el) => {
-                  listCardRefs.current[index] = el;
-                }}
-                onOpenDetails={handleOpenDetails}
-                isListMode
-                className="project-list-card w-full"
-              />
-            ))}
+            {PROJECT_SCENES.flatMap(({ project }, index) => {
+              const card = (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  index={index}
+                  total={PROJECT_SCENES.length}
+                  cardRef={(el) => {
+                    listCardRefs.current[index] = el;
+                  }}
+                  onOpenDetails={handleOpenDetails}
+                  isListMode
+                  className="project-list-card w-full"
+                />
+              );
+              const galleryCfg = GALLERY_CONFIG[project.id];
+              if (galleryCfg) {
+                return [
+                  card,
+                  <div key={`${project.id}-gallery`} className="md:col-span-2 my-4">
+                    <ProjectGalleryBlock config={galleryCfg} />
+                  </div>
+                ];
+              }
+              return [card];
+            })}
           </div>
 
           {/* 3. Dhoni */}
