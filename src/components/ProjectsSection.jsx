@@ -6,6 +6,7 @@ import ProjectDetailsDrawer from './ProjectDetailsDrawer';
 import DominoLettering from './DominoLettering';
 import StarBorder from './StarBorder';
 import AccordionGallery from './AccordionGallery';
+import TumbleCarousel from './TumbleCarousel';
 import { PROJECTS } from '../data/projects';
 
 export const THEME = {
@@ -22,6 +23,22 @@ export const DEPTH = 760;
 export const SIDE = 26; // vw
 export const TILT = 16; // deg
 export const CARD_W = 'clamp(320px, 46vw, 760px)';
+
+const DHONI_TUMBLE_ITEMS = [
+  { image: encodeURI('/MS Dhoni.jpg'), title: 'Captain Cool' },
+  { image: encodeURI('/Dhoni behind stumps 💫💫💛💛.jpg'), title: 'Behind the Stumps' },
+  { image: encodeURI('/Ms dhoni (1).jpg'), title: '07 Legacy' },
+  { image: encodeURI('/Ms dhoni 🤗.jpg'), title: 'Calm Under Pressure' },
+  {
+    image: encodeURI(
+      "/Legacies aren't gifted , They are made over countless topsy turvy nights and one such man Who epito.jpg"
+    ),
+    title: 'Built Over Years'
+  },
+  { image: encodeURI('/Ms دھونی.jpg'), title: 'Finisher' },
+  { image: encodeURI('/download (1).jpg'), title: 'Match Winner' },
+  { image: encodeURI('/download (2).jpg'), title: 'Inspiration' }
+];
 
 const SYNERGY_GALLERY_ITEMS = [
   {
@@ -229,8 +246,7 @@ export const SCENES = [
       return [projectScene, { type: 'synergy-gallery', label: 'Synergy gallery' }];
     }
     return [projectScene];
-  }),
-  { type: 'dhoni', label: 'Dhoni gallery' }
+  })
 ];
 
 const PROJECT_SCENES = SCENES.filter((s) => s.type === 'project');
@@ -473,7 +489,8 @@ export default function ProjectsSection({ className = '' }) {
   const megasifiGalleryLayerRef = useRef(null);
   const planetGalleryLayerRef = useRef(null);
   const synergyGalleryLayerRef = useRef(null);
-  const dhoniLayerRef = useRef(null);
+  const tumbleTrackRef = useRef(null);
+  const tumbleProgressRef = useRef(0);
 
   const cardRefs = useRef([]);
   const tiltRefs = useRef([]);
@@ -487,6 +504,39 @@ export default function ProjectsSection({ className = '' }) {
   const tiltStateRef = useRef(
     PROJECT_SCENES.map(() => ({ rx: 0, ry: 0, tx: 0, ty: 0, gx: 50, gy: 50, hover: false }))
   );
+
+  // Scroll-driven progress for MS Dhoni TumbleCarousel below the corridor
+  useEffect(() => {
+    if (!useCorridor) return undefined;
+    const updateTumbleProgress = () => {
+      const track = tumbleTrackRef.current;
+      if (!track) return;
+      const vh = window.innerHeight || 900;
+      const trackTop = track.getBoundingClientRect().top + window.scrollY;
+      const maxScroll = Math.max(1, track.offsetHeight - vh);
+      const raw = clamp(window.scrollY - trackTop, 0, maxScroll);
+      tumbleProgressRef.current = (raw / maxScroll) * Math.max(1, DHONI_TUMBLE_ITEMS.length - 1);
+    };
+    updateTumbleProgress();
+    window.addEventListener('scroll', updateTumbleProgress, { passive: true });
+    window.addEventListener('resize', updateTumbleProgress, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateTumbleProgress);
+      window.removeEventListener('resize', updateTumbleProgress);
+    };
+  }, [useCorridor]);
+
+  const scrollToTumbleIndex = useCallback((idx) => {
+    const track = tumbleTrackRef.current;
+    if (!track) return;
+    const vh = window.innerHeight || 900;
+    const trackTop = track.getBoundingClientRect().top + window.scrollY;
+    const maxScroll = Math.max(1, track.offsetHeight - vh);
+    const totalSteps = Math.max(1, DHONI_TUMBLE_ITEMS.length - 1);
+    const clampedIdx = clamp(idx, 0, totalSteps);
+    const targetY = trackTop + (clampedIdx / totalSteps) * maxScroll;
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  }, []);
 
   // Trigger intro entrance once when #projects enters viewport
   useEffect(() => {
@@ -736,24 +786,6 @@ export default function ProjectsSection({ className = '' }) {
       animateGalleryLayer(planetGalleryLayerRef.current, 'planet-mini-gallery');
       animateGalleryLayer(synergyGalleryLayerRef.current, 'synergy-gallery');
 
-      // 3. DHONI SCENE (last index SCENES.length - 1)
-      const dhoniIdx = SCENES.length - 1;
-      if (dhoniLayerRef.current) {
-        const dDhoni = dhoniIdx - currentP;
-        const z = -dDhoni * DEPTH;
-        const scale = dDhoni < 0 ? 1 + clamp(-dDhoni, 0, 1) * 0.1 : 1 - clamp(dDhoni, 0, 1) * 0.12;
-        let opacity = 1;
-        if (dDhoni < -0.15) {
-          opacity = clamp(1 - (-dDhoni - 0.15) / 0.75, 0, 1);
-        } else if (dDhoni > 0.25) {
-          opacity = clamp(1 - (dDhoni - 0.25) / 0.5, 0, 1);
-        }
-        dhoniLayerRef.current.style.transform = `translate3d(0, 0, ${z.toFixed(1)}px) scale(${scale.toFixed(4)})`;
-        dhoniLayerRef.current.style.opacity = opacity.toFixed(3);
-        dhoniLayerRef.current.style.visibility = opacity <= 0.005 ? 'hidden' : 'visible';
-        dhoniLayerRef.current.style.pointerEvents = Math.abs(dDhoni) < 0.5 ? 'auto' : 'none';
-      }
-
       // 5. PROGRESS RAIL DOTS (one per scene)
       for (let i = 0; i < SCENES.length; i++) {
         const dot = dotRefs.current[i];
@@ -906,7 +938,8 @@ export default function ProjectsSection({ className = '' }) {
       </ul>
 
       {useCorridor ? (
-        /* ================= 3D SCROLL-DRIVEN CORRIDOR ================= */
+        <>
+        {/* ================= 3D SCROLL-DRIVEN CORRIDOR ================= */}
         <div
           ref={trackRef}
           style={{ height: `${(SCENES.length + 1) * 100}vh` }}
@@ -992,15 +1025,6 @@ export default function ProjectsSection({ className = '' }) {
                 >
                   <ProjectGalleryBlock config={GALLERY_CONFIG['synergy-tech-labs']} />
                 </div>
-
-                {/* Scene N+1: Dhoni (last) */}
-                <div
-                  ref={dhoniLayerRef}
-                  className="absolute inset-0 flex items-center justify-start pl-[7vw] lg:pl-[9vw]"
-                  style={{ zIndex: 850, willChange: 'transform, opacity' }}
-                >
-                  <DhoniPanel onPrev={() => scrollToScene(SCENES.length - 2)} />
-                </div>
               </div>
             </div>
 
@@ -1037,6 +1061,44 @@ export default function ProjectsSection({ className = '' }) {
             </nav>
           </div>
         </div>
+        {/* Below corridor (still inside #projects so navbar stays on Projects) */}
+        <div
+          ref={tumbleTrackRef}
+          style={{ height: `${DHONI_TUMBLE_ITEMS.length * 55}vh` }}
+          className="relative w-full bg-black"
+        >
+          <div
+            className="sticky top-0 w-full h-[100dvh] flex flex-col items-center justify-center px-[5vw] overflow-hidden"
+            style={{ paddingTop: 'calc(var(--nav-h, 72px) + 1vh)' }}
+          >
+            <div className="flex items-center gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] text-[#f5a524] mb-4">
+              <span className="inline-block w-6 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
+              <span>Inspiration · 07</span>
+              <span className="inline-block w-6 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
+            </div>
+            <TumbleCarousel
+              items={DHONI_TUMBLE_ITEMS}
+              cardWidth={240}
+              rotation={30}
+              verticalOffset={50}
+              inactiveScale={0.6}
+              visibleRange={2.4}
+              borderRadius={16}
+              titleBlur={2}
+              mistBlur={7.5}
+              speed={1}
+              autoplay={false}
+              loop={false}
+              showTitles={false}
+              showControls
+              showCounter
+              enableDrag={false}
+              externalTargetRef={tumbleProgressRef}
+              onStepRequest={scrollToTumbleIndex}
+            />
+          </div>
+        </div>
+        </>
       ) : (
         /* ================= FALLBACK VERTICAL LIST (<900px, reduced motion, or no 3D) ================= */
         <div
@@ -1084,9 +1146,31 @@ export default function ProjectsSection({ className = '' }) {
             })}
           </div>
 
-          {/* 3. Dhoni */}
-          <div className="mt-12 mb-4">
-            <DhoniPanel isListMode />
+          {/* 3. MS Dhoni Tumble Carousel */}
+          <div className="mt-12 mb-4 flex flex-col items-center">
+            <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.18em] text-[#f5a524] mb-3">
+              <span className="inline-block w-5 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
+              <span>Inspiration · 07</span>
+              <span className="inline-block w-5 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
+            </div>
+            <TumbleCarousel
+              items={DHONI_TUMBLE_ITEMS}
+              cardWidth={190}
+              rotation={26}
+              verticalOffset={38}
+              inactiveScale={0.6}
+              visibleRange={2.2}
+              borderRadius={16}
+              mistBlur={7.5}
+              speed={1}
+              autoplay
+              autoplayDelay={3000}
+              loop
+              showTitles={false}
+              showControls
+              showCounter
+              enableDrag
+            />
           </div>
         </div>
       )}
