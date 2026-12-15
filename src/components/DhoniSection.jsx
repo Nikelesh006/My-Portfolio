@@ -1,4 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import CometDial from './CometDial';
+
+const MISSION_7_URL = ''; // Add Mission 7 website URL here when live
 
 function extractBodyContour(img) {
   const sampleW = 180;
@@ -126,8 +129,34 @@ function drawStarFlare(ctx, x, y, r) {
 }
 
 export default function DhoniSection() {
+  const sectionRef = useRef(null);
   const imgRef = useRef(null);
   const canvasRef = useRef(null);
+  const [dialValue, setDialValue] = useState(0);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const redirectedRef = useRef(false);
+
+  const handleMouseMove = (e) => {
+    if (!sectionRef.current) return;
+    const rect = sectionRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setMousePos({ x, y });
+  };
+
+  const handleMouseLeave = () => {
+    setMousePos({ x: 0, y: 0 });
+  };
+
+  const handleDialChange = (val) => {
+    setDialValue(val);
+    if (val < 100) {
+      redirectedRef.current = false;
+    } else if (val === 100 && MISSION_7_URL && !redirectedRef.current) {
+      redirectedRef.current = true;
+      window.open(MISSION_7_URL, '_blank', 'noopener,noreferrer');
+    }
+  };
 
   useEffect(() => {
     const img = imgRef.current;
@@ -247,14 +276,40 @@ export default function DhoniSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="dhoni"
       aria-label="MS Dhoni Inspiration"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
       className="relative w-full min-h-[100dvh] bg-black text-white flex items-center px-[6vw] lg:px-[9vw] py-20 overflow-hidden"
     >
-      <div className="w-full max-w-[1320px] mx-auto grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] items-center gap-10 lg:gap-16">
-        {/* Left-aligned MS Dhoni cutout with silver-white star glow hugging outer body border */}
+      <div className="w-full max-w-[1360px] mx-auto grid grid-cols-1 md:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-10 lg:gap-12 xl:gap-16">
+        {/* Left-aligned MS Dhoni cutout with SectionHeading-style "7" behind + silver-white star glow */}
         <div className="flex justify-start">
           <div className="relative inline-block">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-[14%] left-[4%] z-0 select-none transition-transform duration-300 ease-out will-change-transform"
+              style={{
+                transform: `translate3d(${mousePos.x * 16}px, ${mousePos.y * 10}px, 0)`
+              }}
+            >
+              <span
+                className="about-display-word block font-black leading-[0.82]"
+                style={{
+                  fontSize: 'clamp(280px, 34vw, 480px)',
+                  color: '#ffffff',
+                  background:
+                    'linear-gradient(#ffffff 0% 42%, rgba(235, 238, 245, 0.85) 72%, rgba(165, 170, 185, 0.32) 100%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  filter: 'drop-shadow(0 4px 16px rgba(255, 255, 255, 0.08))'
+                }}
+              >
+                7
+              </span>
+            </div>
             <img
               ref={imgRef}
               src="/projects/dhoni-csk.png"
@@ -275,14 +330,9 @@ export default function DhoniSection() {
 
         {/* Right-side editorial text */}
         <div className="flex flex-col items-start text-left gap-4 max-w-[50ch]">
-          <div className="flex items-center gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-slate-300">
-            <span className="inline-block w-6 h-[1px] bg-slate-300/70" aria-hidden="true" />
-            <span>Interactive 3D Tribute · 07</span>
-          </div>
-
           <h2
-            className="font-black uppercase tracking-[-0.03em] leading-[0.95] bg-gradient-to-b from-white via-white to-white/55 bg-clip-text text-transparent"
-            style={{ fontSize: 'clamp(40px, 5.4vw, 86px)' }}
+            className="font-black uppercase tracking-[-0.03em] leading-[0.95] whitespace-nowrap bg-gradient-to-b from-white via-white to-white/55 bg-clip-text text-transparent"
+            style={{ fontSize: 'clamp(34px, 4.4vw, 76px)' }}
           >
             Mission 7
           </h2>
@@ -303,6 +353,43 @@ export default function DhoniSection() {
                 {tag}
               </span>
             ))}
+          </div>
+        </div>
+
+        {/* Right-side CometDial launcher */}
+        <div className="md:col-span-2 lg:col-span-1 flex flex-col items-center justify-center gap-4">
+          <CometDial
+            defaultValue={0}
+            min={0}
+            max={100}
+            step={1}
+            unit="%"
+            label="Launch Mission 7"
+            accent="#f5f5f5"
+            ink="#fdfdfd"
+            size={220}
+            sweep={320}
+            thickness={5}
+            speed={25}
+            tapBounce={0.2}
+            flickBounce={0.1}
+            momentum={1}
+            cometReach={180}
+            cometWidth={12}
+            onChange={handleDialChange}
+            onChangeEnd={handleDialChange}
+          />
+          <div className="min-h-[28px] flex items-center justify-center">
+            {dialValue >= 100 ? (
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/25 font-mono text-[11.5px] tracking-[0.12em] uppercase text-white">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" aria-hidden="true" />
+                {MISSION_7_URL ? 'Launching Mission 7…' : 'Under Construction — Coming Soon'}
+              </span>
+            ) : (
+              <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-white/45">
+                Drag dial to 100% to launch
+              </span>
+            )}
           </div>
         </div>
       </div>

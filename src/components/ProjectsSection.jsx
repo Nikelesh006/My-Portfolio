@@ -1128,11 +1128,6 @@ export default function ProjectsSection({ className = '' }) {
               ref={tumbleStageWrapRef}
               className="w-full flex flex-col items-center justify-center will-change-transform"
             >
-              <div className="flex items-center gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] text-[#f5a524] mb-4">
-                <span className="inline-block w-6 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
-                <span>Inspiration · 07</span>
-                <span className="inline-block w-6 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
-              </div>
               <TumbleCarousel
                 items={DHONI_TUMBLE_ITEMS}
                 cardWidth={240}
@@ -1242,11 +1237,6 @@ export default function ProjectsSection({ className = '' }) {
 
           {/* 3. MS Dhoni Tumble Carousel */}
           <div className="mt-12 mb-4 flex flex-col items-center">
-            <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.18em] text-[#f5a524] mb-3">
-              <span className="inline-block w-5 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
-              <span>Inspiration · 07</span>
-              <span className="inline-block w-5 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
-            </div>
             <TumbleCarousel
               items={DHONI_TUMBLE_ITEMS}
               cardWidth={190}
