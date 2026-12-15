@@ -57,6 +57,10 @@ export default function CometDial({
   momentum = 1,
   cometReach = 180,
   cometWidth = 12,
+  cometColor,
+  trailSensitivity = 1,
+  headImage = '',
+  headSize = 20,
   disabled = false,
   onChange,
   onChangeEnd,
@@ -139,15 +143,22 @@ export default function CometDial({
     L.rPrev = r;
     L.v += (vRaw - L.v) * (1 - Math.exp(-dt / TAU_V));
     const v = L.v;
-    const s = clamp(Math.abs(v) / V_FULL, 0, 1);
+    const s = clamp(Math.pow((Math.abs(v) * trailSensitivity) / V_FULL, 0.72), 0, 1);
     const dir = Math.sign(v) || 1;
     const f = clamp((r - min) / range, 0, 1);
     const ang = start + f * sweep;
     if (litRef.current) litRef.current.setAttribute('d', f > 0.0005 ? arcPath(start, ang) : '');
     if (headRef.current) {
       const [cx, cy] = pointAt(ang);
-      headRef.current.setAttribute('cx', cx.toFixed(3));
-      headRef.current.setAttribute('cy', cy.toFixed(3));
+      if (headImage) {
+        headRef.current.setAttribute(
+          'transform',
+          `translate(${cx.toFixed(3)}, ${cy.toFixed(3)}) rotate(${(f * 540).toFixed(1)})`
+        );
+      } else {
+        headRef.current.setAttribute('cx', cx.toFixed(3));
+        headRef.current.setAttribute('cy', cy.toFixed(3));
+      }
     }
     const seg = (cometReach * s) / K;
     for (let j = 0; j < K; j++) {
@@ -221,7 +232,7 @@ export default function CometDial({
     setDragging(false);
     try {
       svgRef.current?.releasePointerCapture(e.pointerId);
-    } catch {}
+    } catch { }
     if (!g.moved) {
       commit(target.current, true);
       return;
@@ -243,7 +254,7 @@ export default function CometDial({
     const svg = svgRef.current;
     try {
       svg.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch { }
     svg.focus({ preventScroll: true });
     grip.current = { id: e.pointerId, at: null, hist: [], side: null, moved: false, x0: e.clientX, y0: e.clientY };
     const at = angleAt(e.clientX, e.clientY);
@@ -335,6 +346,7 @@ export default function CometDial({
       data-disabled={disabled ? '' : undefined}
       style={{
         '--cd-accent': accent,
+        '--cd-comet': cometColor ?? accent,
         '--cd-ink': ink,
         '--cd-size': `${size}px`,
         '--cd-figure': `${Math.round(size * 0.16)}px`
@@ -368,7 +380,20 @@ export default function CometDial({
             />
           ))}
         </g>
-        <circle ref={headRef} className="comet-dial__head" r={thickness * 1.8} />
+        {headImage ? (
+          <g ref={headRef} style={{ pointerEvents: 'none' }}>
+            <image
+              href={headImage}
+              x={-headSize / 2}
+              y={-headSize / 2}
+              width={headSize}
+              height={headSize}
+              preserveAspectRatio="xMidYMid slice"
+            />
+          </g>
+        ) : (
+          <circle ref={headRef} className="comet-dial__head" r={thickness * 1.8} />
+        )}
       </svg>
       <div className="comet-dial__readout" aria-hidden="true">
         <span className="comet-dial__value">

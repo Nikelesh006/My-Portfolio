@@ -132,7 +132,7 @@ export default function DhoniSection() {
   const sectionRef = useRef(null);
   const imgRef = useRef(null);
   const canvasRef = useRef(null);
-  const [dialValue, setDialValue] = useState(0);
+  const [dialValue, setDialValue] = useState(1);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const redirectedRef = useRef(false);
 
@@ -152,7 +152,7 @@ export default function DhoniSection() {
     setDialValue(val);
     if (val < 100) {
       redirectedRef.current = false;
-    } else if (val === 100 && MISSION_7_URL && !redirectedRef.current) {
+    } else if (val >= 100 && MISSION_7_URL && !redirectedRef.current) {
       redirectedRef.current = true;
       window.open(MISSION_7_URL, '_blank', 'noopener,noreferrer');
     }
@@ -359,15 +359,16 @@ export default function DhoniSection() {
         {/* Right-side CometDial launcher */}
         <div className="md:col-span-2 lg:col-span-1 flex flex-col items-center justify-center gap-4">
           <CometDial
-            defaultValue={0}
-            min={0}
+            defaultValue={1}
+            min={1}
             max={100}
             step={1}
-            unit="%"
+            unit=""
             label="Launch Mission 7"
             accent="#f5f5f5"
+            cometColor="#ef4444"
             ink="#fdfdfd"
-            size={220}
+            size={195}
             sweep={320}
             thickness={5}
             speed={25}
@@ -376,6 +377,9 @@ export default function DhoniSection() {
             momentum={1}
             cometReach={180}
             cometWidth={12}
+            trailSensitivity={3.5}
+            headImage="/projects/cricket-ball.png"
+            headSize={20}
             onChange={handleDialChange}
             onChangeEnd={handleDialChange}
           />
@@ -387,7 +391,7 @@ export default function DhoniSection() {
               </span>
             ) : (
               <span className="font-mono text-[11px] tracking-[0.14em] uppercase text-white/45">
-                Drag dial to 100% to launch
+                Drag dial to 100 to launch
               </span>
             )}
           </div>

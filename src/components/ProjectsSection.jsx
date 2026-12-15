@@ -159,18 +159,6 @@ function ProjectGalleryBlock({ config }) {
       </div>
 
       <div className="flex flex-col items-start text-left gap-4">
-        <div
-          className="flex items-center gap-2.5 text-[11px] sm:text-xs font-mono uppercase tracking-[0.14em]"
-          style={{ color: config.accent }}
-        >
-          <span
-            className="inline-block w-5 h-[1px] opacity-70"
-            style={{ backgroundColor: config.accent }}
-            aria-hidden="true"
-          />
-          <span>{config.eyebrow}</span>
-        </div>
-
         <h3
           className="text-white font-bold tracking-[-0.015em] leading-[1.08]"
           style={{ fontSize: 'clamp(28px, 2.6vw, 44px)' }}
@@ -266,9 +254,8 @@ function IntroPanel({
   return (
     <div
       ref={introRef}
-      className={`projects-intro-panel flex flex-col items-center justify-center text-center px-4 ${
-        isListMode ? 'py-8 sm:py-12' : 'w-full h-full'
-      }`}
+      className={`projects-intro-panel flex flex-col items-center justify-center text-center px-4 ${isListMode ? 'py-8 sm:py-12' : 'w-full h-full'
+        }`}
     >
       <div
         aria-label="Coding the logic, animating the vision"
@@ -992,201 +979,201 @@ export default function ProjectsSection({ className = '' }) {
 
       {useCorridor ? (
         <>
-        {/* ================= 3D SCROLL-DRIVEN CORRIDOR ================= */}
-        <div
-          ref={trackRef}
-          style={{ height: `${(SCENES.length + 1) * 100}vh` }}
-          className="relative w-full"
-        >
+          {/* ================= 3D SCROLL-DRIVEN CORRIDOR ================= */}
           <div
-            ref={stageRef}
-            className="sticky top-0 w-full h-[100dvh] overflow-hidden flex flex-col"
-            style={{ paddingTop: 'calc(var(--nav-h, 72px) + 2vh)' }}
+            ref={trackRef}
+            style={{ height: `${(SCENES.length + 1) * 100}vh` }}
+            className="relative w-full"
           >
-            {/* Heading + Project Counter */}
-            <div className="projects-heading-wrap relative z-30 shrink-0 flex flex-col items-center">
-              <SectionHeading text="Projects" />
-            </div>
+            <div
+              ref={stageRef}
+              className="sticky top-0 w-full h-[100dvh] overflow-hidden flex flex-col"
+              style={{ paddingTop: 'calc(var(--nav-h, 72px) + 2vh)' }}
+            >
+              {/* Heading + Project Counter */}
+              <div className="projects-heading-wrap relative z-30 shrink-0 flex flex-col items-center">
+                <SectionHeading text="Projects" />
+              </div>
 
-            {/* 3D Corridor Viewport */}
-            <div className="projects-corridor-viewport relative flex-1 min-h-0 w-full">
-              <div className="projects-world relative w-full h-full">
-                {/* Scene 0: Intro ("CODING THE LOGIC, ANIMATING THE VISION") */}
-                <div
-                  ref={introLayerRef}
-                  className="absolute inset-0 flex items-center justify-center"
-                  style={{ zIndex: 1100, willChange: 'transform, opacity' }}
-                >
-                  <IntroPanel
-                    visionDominoRef={visionDominoRef}
-                    shouldPlayIntro={shouldPlayIntro}
-                    canPrev={activeSceneIdx > 0}
-                    canNext={activeSceneIdx < SCENES.length - 1}
-                    onPrev={() => scrollToScene(activeSceneRef.current - 1)}
-                    onNext={() => scrollToScene(activeSceneRef.current + 1)}
-                  />
-                </div>
+              {/* 3D Corridor Viewport */}
+              <div className="projects-corridor-viewport relative flex-1 min-h-0 w-full">
+                <div className="projects-world relative w-full h-full">
+                  {/* Scene 0: Intro ("CODING THE LOGIC, ANIMATING THE VISION") */}
+                  <div
+                    ref={introLayerRef}
+                    className="absolute inset-0 flex items-center justify-center"
+                    style={{ zIndex: 1100, willChange: 'transform, opacity' }}
+                  >
+                    <IntroPanel
+                      visionDominoRef={visionDominoRef}
+                      shouldPlayIntro={shouldPlayIntro}
+                      canPrev={activeSceneIdx > 0}
+                      canNext={activeSceneIdx < SCENES.length - 1}
+                      onPrev={() => scrollToScene(activeSceneRef.current - 1)}
+                      onNext={() => scrollToScene(activeSceneRef.current + 1)}
+                    />
+                  </div>
 
-                {/* Scenes 1..N: Project Cards */}
-                {PROJECT_SCENES.map(({ project }, index) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    index={index}
-                    total={PROJECT_SCENES.length}
-                    cardRef={(el) => {
-                      cardRefs.current[index] = el;
-                    }}
-                    tiltRef={(el) => {
-                      tiltRefs.current[index] = el;
-                    }}
-                    glareRef={(el) => {
-                      glareRefs.current[index] = el;
-                    }}
-                    onOpenDetails={handleOpenDetails}
-                    onFocusCard={handleFocusCard}
-                    onTiltMove={handleTiltMove}
-                    onTiltLeave={handleTiltLeave}
-                    className="absolute left-1/2 top-[52%]"
-                    style={{ '--card-w': CARD_W }}
-                  />
-                ))}
+                  {/* Scenes 1..N: Project Cards */}
+                  {PROJECT_SCENES.map(({ project }, index) => (
+                    <ProjectCard
+                      key={project.id}
+                      project={project}
+                      index={index}
+                      total={PROJECT_SCENES.length}
+                      cardRef={(el) => {
+                        cardRefs.current[index] = el;
+                      }}
+                      tiltRef={(el) => {
+                        tiltRefs.current[index] = el;
+                      }}
+                      glareRef={(el) => {
+                        glareRefs.current[index] = el;
+                      }}
+                      onOpenDetails={handleOpenDetails}
+                      onFocusCard={handleFocusCard}
+                      onTiltMove={handleTiltMove}
+                      onTiltLeave={handleTiltLeave}
+                      className="absolute left-1/2 top-[52%]"
+                      style={{ '--card-w': CARD_W }}
+                    />
+                  ))}
 
-                {/* Scene: Megasifi Accordion Gallery (right after Megasifi ID card) */}
-                <div
-                  ref={megasifiGalleryLayerRef}
-                  className="absolute inset-0 flex items-center justify-center px-[5vw]"
-                  style={{ zIndex: 960, willChange: 'transform, opacity' }}
-                >
-                  <ProjectGalleryBlock config={GALLERY_CONFIG.megasifi} />
-                </div>
+                  {/* Scene: Megasifi Accordion Gallery (right after Megasifi ID card) */}
+                  <div
+                    ref={megasifiGalleryLayerRef}
+                    className="absolute inset-0 flex items-center justify-center px-[5vw]"
+                    style={{ zIndex: 960, willChange: 'transform, opacity' }}
+                  >
+                    <ProjectGalleryBlock config={GALLERY_CONFIG.megasifi} />
+                  </div>
 
-                {/* Scene: Planet Mini Accordion Gallery (right after Planet Mini ID card) */}
-                <div
-                  ref={planetGalleryLayerRef}
-                  className="absolute inset-0 flex items-center justify-center px-[5vw]"
-                  style={{ zIndex: 920, willChange: 'transform, opacity' }}
-                >
-                  <ProjectGalleryBlock config={GALLERY_CONFIG['planet-mini']} />
-                </div>
+                  {/* Scene: Planet Mini Accordion Gallery (right after Planet Mini ID card) */}
+                  <div
+                    ref={planetGalleryLayerRef}
+                    className="absolute inset-0 flex items-center justify-center px-[5vw]"
+                    style={{ zIndex: 920, willChange: 'transform, opacity' }}
+                  >
+                    <ProjectGalleryBlock config={GALLERY_CONFIG['planet-mini']} />
+                  </div>
 
-                {/* Scene: Synergy Tech Labs Accordion Gallery (right after Synergy ID card) */}
-                <div
-                  ref={synergyGalleryLayerRef}
-                  className="absolute inset-0 flex items-center justify-center px-[5vw]"
-                  style={{ zIndex: 880, willChange: 'transform, opacity' }}
-                >
-                  <ProjectGalleryBlock config={GALLERY_CONFIG['synergy-tech-labs']} />
+                  {/* Scene: Synergy Tech Labs Accordion Gallery (right after Synergy ID card) */}
+                  <div
+                    ref={synergyGalleryLayerRef}
+                    className="absolute inset-0 flex items-center justify-center px-[5vw]"
+                    style={{ zIndex: 880, willChange: 'transform, opacity' }}
+                  >
+                    <ProjectGalleryBlock config={GALLERY_CONFIG['synergy-tech-labs']} />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Right Progress Rail (one dot per scene in SCENES) */}
-            <nav
-              aria-label="Project progress"
-              className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-30 flex flex-col items-end gap-3"
-            >
-              {SCENES.map((scene, index) => (
-                <button
-                  key={`${scene.type}-${scene.id || index}`}
-                  type="button"
-                  onClick={() => scrollToScene(index)}
-                  aria-label={`Jump to ${scene.label}`}
-                  className="group flex items-center gap-2.5 py-1 px-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 rounded-full"
-                >
-                  <span className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 font-mono text-[11px] bg-neutral-900/95 border border-white/15 px-2 py-0.5 rounded-full text-white shadow-xs whitespace-nowrap pointer-events-none">
-                    {scene.label}
-                  </span>
-                  <span
-                    ref={(el) => {
-                      dotRefs.current[index] = el;
-                    }}
-                    className="w-2.5 h-2.5 rounded-full transition-transform duration-200 block"
-                    style={{
-                      backgroundColor:
-                        index === 0 ? '#ffffff' : 'rgba(255, 255, 255, 0.28)',
-                      boxShadow: index === 0 ? '0 0 12px rgba(255, 255, 255, 0.65)' : 'none',
-                      transform: index === 0 ? 'scale(1.5)' : 'scale(1)'
-                    }}
-                  />
-                </button>
-              ))}
-            </nav>
+              {/* Right Progress Rail (one dot per scene in SCENES) */}
+              <nav
+                aria-label="Project progress"
+                className="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-30 flex flex-col items-end gap-3"
+              >
+                {SCENES.map((scene, index) => (
+                  <button
+                    key={`${scene.type}-${scene.id || index}`}
+                    type="button"
+                    onClick={() => scrollToScene(index)}
+                    aria-label={`Jump to ${scene.label}`}
+                    className="group flex items-center gap-2.5 py-1 px-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 rounded-full"
+                  >
+                    <span className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 font-mono text-[11px] bg-neutral-900/95 border border-white/15 px-2 py-0.5 rounded-full text-white shadow-xs whitespace-nowrap pointer-events-none">
+                      {scene.label}
+                    </span>
+                    <span
+                      ref={(el) => {
+                        dotRefs.current[index] = el;
+                      }}
+                      className="w-2.5 h-2.5 rounded-full transition-transform duration-200 block"
+                      style={{
+                        backgroundColor:
+                          index === 0 ? '#ffffff' : 'rgba(255, 255, 255, 0.28)',
+                        boxShadow: index === 0 ? '0 0 12px rgba(255, 255, 255, 0.65)' : 'none',
+                        transform: index === 0 ? 'scale(1.5)' : 'scale(1)'
+                      }}
+                    />
+                  </button>
+                ))}
+              </nav>
+            </div>
           </div>
-        </div>
-        {/* Below corridor (still inside #projects so navbar stays on Projects) */}
-        <div
-          ref={tumbleTrackRef}
-          style={{ height: `${(DHONI_TUMBLE_ITEMS.length + 3.2) * 55}vh` }}
-          className="relative w-full bg-black"
-        >
+          {/* Below corridor (still inside #projects so navbar stays on Projects) */}
           <div
-            className="sticky top-0 w-full h-[100dvh] flex flex-col items-center justify-center px-[5vw] overflow-hidden"
-            style={{ paddingTop: 'calc(var(--nav-h, 72px) + 1vh)' }}
+            ref={tumbleTrackRef}
+            style={{ height: `${(DHONI_TUMBLE_ITEMS.length + 3.2) * 55}vh` }}
+            className="relative w-full bg-black"
           >
             <div
-              ref={tumbleStageWrapRef}
-              className="w-full flex flex-col items-center justify-center will-change-transform"
-            >
-              <TumbleCarousel
-                items={DHONI_TUMBLE_ITEMS}
-                cardWidth={240}
-                rotation={30}
-                verticalOffset={50}
-                inactiveScale={0.6}
-                visibleRange={2.4}
-                borderRadius={16}
-                titleBlur={2}
-                mistBlur={2.6}
-                speed={1}
-                autoplay={false}
-                loop={false}
-                showTitles={false}
-                showControls
-                showCounter
-                enableDrag={false}
-                externalTargetRef={tumbleProgressRef}
-                onStepRequest={scrollToTumbleIndex}
-              />
-            </div>
-
-            {/* Closing giant horizontal scroll-scrubbed statement */}
-            <div
-              ref={closingOverlayRef}
-              aria-label="Motion turns words into moments"
-              className="absolute inset-0 flex items-center overflow-hidden"
-              style={{
-                paddingTop: 'calc(var(--nav-h, 72px) + 1vh)',
-                opacity: 0,
-                pointerEvents: 'none'
-              }}
+              className="sticky top-0 w-full h-[100dvh] flex flex-col items-center justify-center px-[5vw] overflow-hidden"
+              style={{ paddingTop: 'calc(var(--nav-h, 72px) + 1vh)' }}
             >
               <div
-                ref={closingMarqueeTrackRef}
-                className="whitespace-nowrap will-change-transform flex items-center"
+                ref={tumbleStageWrapRef}
+                className="w-full flex flex-col items-center justify-center will-change-transform"
+              >
+                <TumbleCarousel
+                  items={DHONI_TUMBLE_ITEMS}
+                  cardWidth={240}
+                  rotation={30}
+                  verticalOffset={50}
+                  inactiveScale={0.6}
+                  visibleRange={2.4}
+                  borderRadius={16}
+                  titleBlur={2}
+                  mistBlur={2.6}
+                  speed={1}
+                  autoplay={false}
+                  loop={false}
+                  showTitles={false}
+                  showControls
+                  showCounter
+                  enableDrag={false}
+                  externalTargetRef={tumbleProgressRef}
+                  onStepRequest={scrollToTumbleIndex}
+                />
+              </div>
+
+              {/* Closing giant horizontal scroll-scrubbed statement */}
+              <div
+                ref={closingOverlayRef}
+                aria-label="Motion turns words into moments"
+                className="absolute inset-0 flex items-center overflow-hidden"
                 style={{
-                  fontSize: 'clamp(3.6rem, 9.2vw, 9.5rem)',
-                  fontWeight: 900,
-                  lineHeight: 1,
-                  letterSpacing: '-0.02em',
-                  color: '#ffffff'
+                  paddingTop: 'calc(var(--nav-h, 72px) + 1vh)',
+                  opacity: 0,
+                  pointerEvents: 'none'
                 }}
               >
-                {'MOTION TURNS WORDS INTO MOMENTS'.split('').map((ch, idx) => (
-                  <span
-                    key={idx}
-                    ref={(el) => {
-                      closingCharRefs.current[idx] = el;
-                    }}
-                    className="inline-block will-change-transform"
-                  >
-                    {ch === ' ' ? '\u00A0' : ch}
-                  </span>
-                ))}
+                <div
+                  ref={closingMarqueeTrackRef}
+                  className="whitespace-nowrap will-change-transform flex items-center"
+                  style={{
+                    fontSize: 'clamp(3.6rem, 9.2vw, 9.5rem)',
+                    fontWeight: 900,
+                    lineHeight: 1,
+                    letterSpacing: '-0.02em',
+                    color: '#ffffff'
+                  }}
+                >
+                  {'MOTION TURNS WORDS INTO MOMENTS'.split('').map((ch, idx) => (
+                    <span
+                      key={idx}
+                      ref={(el) => {
+                        closingCharRefs.current[idx] = el;
+                      }}
+                      className="inline-block will-change-transform"
+                    >
+                      {ch === ' ' ? '\u00A0' : ch}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
         </>
       ) : (
         /* ================= FALLBACK VERTICAL LIST (<900px, reduced motion, or no 3D) ================= */

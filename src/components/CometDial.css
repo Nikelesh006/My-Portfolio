@@ -48,7 +48,8 @@
 }
 
 .comet-dial__comet path {
-  stroke: var(--cd-accent);
+  stroke: var(--cd-comet, var(--cd-accent));
+  filter: drop-shadow(0 0 6px var(--cd-comet, var(--cd-accent)));
 }
 
 .comet-dial__head {

@@ -8,14 +8,15 @@ import AboutSection from '../components/AboutSection';
 import SkillsSection from '../components/SkillsSection';
 import ProjectsSection from '../components/ProjectsSection';
 import DhoniSection from '../components/DhoniSection';
+import ExperienceSection from '../components/ExperienceSection';
 import GooeyNav from '../components/GooeyNav';
 import { playClickSound } from '../lib/navigation';
 import portraitUrl from '../assets/me.png';
 import patternUrl from '../assets/profile-pattern.svg';
 
 const PROFILE = {
-  name: 'Nikeleshwaran',
-  title: 'Backend Developer',
+  name: '',
+  title: 'Full Stack Developer',
   handle: 'Nikelesh006',
   status: 'Available',
   statusColor: '#22c55e',
@@ -781,12 +782,12 @@ export default function Home() {
                   <GhostType
                     as="h2"
                     className="hero-ghost-title"
-                    text="Backend Developer"
+                    text="Full Stack Developer"
                     completions={[
                       ', DevOps Engineer',
                       ', Cloud Architect',
                       ', AI Architect',
-                      ', Full Stack Engineer'
+                      ', Backend Engineer'
                     ]}
                     fontWeight={700}
                     textColor="#0a0a0a"
@@ -901,6 +902,9 @@ export default function Home() {
 
       {/* ================= SECTION 5: MS DHONI ================= */}
       <DhoniSection />
+
+      {/* ================= SECTION 6: EXPERIENCE ================= */}
+      <ExperienceSection />
     </main>
   );
 }

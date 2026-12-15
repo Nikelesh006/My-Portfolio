@@ -30,7 +30,7 @@ export const PROJECTS = [
     summary:
       'An online store with **Razorpay payments** and **WhatsApp Cloud API** alerts that notify both the **admin** and the **customer** after every order.',
     tags: ['Node.js', 'Razorpay', 'WhatsApp Cloud API'],
-    role: 'Backend developer',
+    role: 'Full-stack developer',
     links: { live: '', code: '' },
     image: '/projects/planet-mini.webp',
     backImage: '/projects/planet-mini-back.png',

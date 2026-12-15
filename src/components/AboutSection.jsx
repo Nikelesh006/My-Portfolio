@@ -5,7 +5,8 @@ const BC = [
   { text: 'I' },
   { text: 'am' },
   { text: 'a' },
-  { text: 'Backend', bold: true },
+  { text: 'Full', bold: true },
+  { text: 'Stack', bold: true },
   { text: 'Developer', bold: true },
   { text: '&' },
   { text: 'Co-Founder', bold: true },
@@ -13,26 +14,22 @@ const BC = [
   { text: 'Code', bold: true },
   { text: 'Craft.', bold: true },
   { text: 'I' },
-  { text: 'craft' },
-  { text: 'engaging' },
-  { text: 'digital' },
-  { text: 'experiences,' },
   { text: 'engineer' },
-  { text: 'custom', bold: true },
+  { text: 'scalable', bold: true },
   { text: 'backend', bold: true },
-  { text: 'solutions,', bold: true },
-  { text: 'and' },
+  { text: 'systems,', bold: true },
   { text: 'build' },
-  { text: 'autonomous', bold: true },
-  { text: 'agent', bold: true },
-  { text: 'implementations' },
-  { text: 'that' },
-  { text: 'blend' },
-  { text: 'fluid' },
-  { text: 'design' },
-  { text: 'with' },
-  { text: 'intelligent' },
-  { text: 'automation.' }
+  { text: 'animated', bold: true },
+  { text: 'frontends,', bold: true },
+  { text: 'and' },
+  { text: 'automate' },
+  { text: 'DevOps', bold: true },
+  { text: 'pipelines', bold: true },
+  { text: 'from' },
+  { text: 'first' },
+  { text: 'commit' },
+  { text: 'to' },
+  { text: 'production.' }
 ];
 
 const VC = [
@@ -40,23 +37,27 @@ const VC = [
   { text: 'Code Craft,', isLink: true, href: 'https://www.codecraftnet.com/' },
   { text: 'I' },
   { text: 'lead' },
-  { text: 'the' },
-  { text: 'creation' },
-  { text: 'of' },
   { text: 'bespoke' },
   { text: 'web' },
   { text: 'solutions,' },
-  { text: 'turning' },
-  { text: 'ambitious', dim: true },
-  { text: 'concepts', dim: true },
-  { text: 'into', dim: true },
-  { text: 'modern,', dim: true },
-  { text: 'high-performance', dim: true },
-  { text: 'digital' },
-  { text: 'products', dim: true },
-  { text: 'built', dim: true },
-  { text: 'to', dim: true },
-  { text: 'scale.', dim: true }
+  { text: 'pairing' },
+  { text: 'Node.js', bold: true },
+  { text: 'and', bold: true },
+  { text: 'secure', bold: true },
+  { text: 'APIs', bold: true },
+  { text: 'with' },
+  { text: 'React,', bold: true },
+  { text: 'Three.js', bold: true },
+  { text: 'and', bold: true },
+  { text: 'motion,', bold: true },
+  { text: 'shipped' },
+  { text: 'through' },
+  { text: 'Docker,', bold: true },
+  { text: 'Kubernetes', bold: true },
+  { text: 'and', bold: true },
+  { text: 'CI/CD', bold: true },
+  { text: 'to' },
+  { text: 'scale.' }
 ];
 
 export default function AboutSection({ className = '' }) {
@@ -155,9 +156,11 @@ export default function AboutSection({ className = '' }) {
                 <span
                   key={idx}
                   className={`inline-block mr-[0.26em] sm:mr-[0.28em] transition-colors duration-200 ${
-                    item.dim
-                      ? 'font-normal text-neutral-500 hover:text-neutral-300'
-                      : 'font-normal text-neutral-400'
+                    item.bold
+                      ? 'font-bold text-white'
+                      : item.dim
+                        ? 'font-normal text-neutral-500 hover:text-neutral-300'
+                        : 'font-normal text-neutral-400'
                   }`}
                 >
                   {item.isLink ? (
