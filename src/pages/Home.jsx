@@ -7,6 +7,7 @@ import ProfileCard from '../components/ProfileCard';
 import AboutSection from '../components/AboutSection';
 import SkillsSection from '../components/SkillsSection';
 import ProjectsSection from '../components/ProjectsSection';
+import DhoniSection from '../components/DhoniSection';
 import GooeyNav from '../components/GooeyNav';
 import { playClickSound } from '../lib/navigation';
 import portraitUrl from '../assets/me.png';
@@ -100,7 +101,8 @@ export default function Home() {
   );
   const [isAboutOverNav, setIsAboutOverNav] = useState(false);
   const [isProjectsOverNav, setIsProjectsOverNav] = useState(false);
-  const isDarkNav = isAboutOverNav || isProjectsOverNav;
+  const [isDhoniOverNav, setIsDhoniOverNav] = useState(false);
+  const isDarkNav = isAboutOverNav || isProjectsOverNav || isDhoniOverNav;
   const cardRef = useRef(null);
   const navLockRef = useRef(false);
   const navLockCleanupRef = useRef(null);
@@ -366,18 +368,20 @@ export default function Home() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [detectActiveSectionIndex]);
 
-  // Switch navbar to dark theme via IntersectionObserver when About or Projects covers the navbar area
+  // Switch navbar to dark theme via IntersectionObserver when About, Projects, or Dhoni covers the navbar area
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const aboutEl = document.getElementById('about');
     const projectsEl = document.getElementById('projects');
-    if (!aboutEl && !projectsEl) return undefined;
+    const dhoniEl = document.getElementById('dhoni');
+    if (!aboutEl && !projectsEl && !dhoniEl) return undefined;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.target === aboutEl) setIsAboutOverNav(entry.isIntersecting);
           if (entry.target === projectsEl) setIsProjectsOverNav(entry.isIntersecting);
+          if (entry.target === dhoniEl) setIsDhoniOverNav(entry.isIntersecting);
         }
       },
       {
@@ -387,6 +391,7 @@ export default function Home() {
     );
     if (aboutEl) observer.observe(aboutEl);
     if (projectsEl) observer.observe(projectsEl);
+    if (dhoniEl) observer.observe(dhoniEl);
     return () => observer.disconnect();
   }, []);
 
@@ -893,6 +898,9 @@ export default function Home() {
 
       {/* ================= SECTION 4: PROJECTS ================= */}
       <ProjectsSection />
+
+      {/* ================= SECTION 5: MS DHONI ================= */}
+      <DhoniSection />
     </main>
   );
 }

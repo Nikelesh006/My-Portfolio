@@ -491,6 +491,10 @@ export default function ProjectsSection({ className = '' }) {
   const synergyGalleryLayerRef = useRef(null);
   const tumbleTrackRef = useRef(null);
   const tumbleProgressRef = useRef(0);
+  const tumbleStageWrapRef = useRef(null);
+  const closingOverlayRef = useRef(null);
+  const closingMarqueeTrackRef = useRef(null);
+  const closingCharRefs = useRef([]);
 
   const cardRefs = useRef([]);
   const tiltRefs = useRef([]);
@@ -505,17 +509,65 @@ export default function ProjectsSection({ className = '' }) {
     PROJECT_SCENES.map(() => ({ rx: 0, ry: 0, tx: 0, ty: 0, gx: 50, gy: 50, hover: false }))
   );
 
-  // Scroll-driven progress for MS Dhoni TumbleCarousel below the corridor
+  // Scroll-driven progress for MS Dhoni TumbleCarousel + horizontal scroll-scrubbed statement
   useEffect(() => {
     if (!useCorridor) return undefined;
+    const totalCarousel = Math.max(1, DHONI_TUMBLE_ITEMS.length - 1);
+    const extraSteps = 3.2;
+    const totalRange = totalCarousel + extraSteps;
+
     const updateTumbleProgress = () => {
       const track = tumbleTrackRef.current;
       if (!track) return;
       const vh = window.innerHeight || 900;
+      const vw = window.innerWidth || 1366;
       const trackTop = track.getBoundingClientRect().top + window.scrollY;
       const maxScroll = Math.max(1, track.offsetHeight - vh);
       const raw = clamp(window.scrollY - trackTop, 0, maxScroll);
-      tumbleProgressRef.current = (raw / maxScroll) * Math.max(1, DHONI_TUMBLE_ITEMS.length - 1);
+      const p = (raw / maxScroll) * totalRange;
+      tumbleProgressRef.current = clamp(p, 0, totalCarousel);
+
+      const fadeStart = totalCarousel + 0.05;
+      const carouselT = clamp((p - fadeStart) / 0.55, 0, 1);
+      if (tumbleStageWrapRef.current) {
+        tumbleStageWrapRef.current.style.opacity = (1 - carouselT).toFixed(3);
+        tumbleStageWrapRef.current.style.transform = `translate3d(0, ${(-carouselT * 8).toFixed(2)}vh, 0)`;
+        tumbleStageWrapRef.current.style.pointerEvents = carouselT > 0.6 ? 'none' : 'auto';
+      }
+
+      const marqueeT = clamp((p - (totalCarousel + 0.18)) / (extraSteps - 0.18), 0, 1);
+      if (closingOverlayRef.current) {
+        closingOverlayRef.current.style.opacity = clamp(marqueeT * 8, 0, 1).toFixed(3);
+        closingOverlayRef.current.style.pointerEvents = marqueeT > 0.05 ? 'auto' : 'none';
+      }
+
+      const trackEl = closingMarqueeTrackRef.current;
+      if (trackEl) {
+        const trackW = trackEl.scrollWidth || vw * 2;
+        const startX = vw * 0.92;
+        const endX = -trackW + vw * 0.18;
+        const currentX = startX + (endX - startX) * marqueeT;
+        trackEl.style.transform = `translate3d(${currentX.toFixed(1)}px, 0, 0)`;
+
+        const chars = closingCharRefs.current;
+        for (let i = 0; i < chars.length; i++) {
+          const el = chars[i];
+          if (!el) continue;
+          const charScreenX = currentX + el.offsetLeft + el.offsetWidth * 0.5;
+          const normX = charScreenX / vw;
+          if (normX > 0.68) {
+            const edgeT = clamp((normX - 0.68) / 0.34, 0, 1.4);
+            const dy = -Math.pow(edgeT, 1.55) * 62;
+            const rot = -edgeT * 13;
+            const op = clamp(1 - Math.max(0, normX - 0.86) * 3.2, 0.35, 1);
+            el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+            el.style.opacity = op.toFixed(3);
+          } else {
+            el.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+            el.style.opacity = '1';
+          }
+        }
+      }
     };
     updateTumbleProgress();
     window.addEventListener('scroll', updateTumbleProgress, { passive: true });
@@ -532,9 +584,10 @@ export default function ProjectsSection({ className = '' }) {
     const vh = window.innerHeight || 900;
     const trackTop = track.getBoundingClientRect().top + window.scrollY;
     const maxScroll = Math.max(1, track.offsetHeight - vh);
-    const totalSteps = Math.max(1, DHONI_TUMBLE_ITEMS.length - 1);
-    const clampedIdx = clamp(idx, 0, totalSteps);
-    const targetY = trackTop + (clampedIdx / totalSteps) * maxScroll;
+    const totalCarousel = Math.max(1, DHONI_TUMBLE_ITEMS.length - 1);
+    const totalRange = totalCarousel + 3.2;
+    const clampedIdx = clamp(idx, 0, totalCarousel);
+    const targetY = trackTop + (clampedIdx / totalRange) * maxScroll;
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   }, []);
 
@@ -1064,38 +1117,79 @@ export default function ProjectsSection({ className = '' }) {
         {/* Below corridor (still inside #projects so navbar stays on Projects) */}
         <div
           ref={tumbleTrackRef}
-          style={{ height: `${DHONI_TUMBLE_ITEMS.length * 55}vh` }}
+          style={{ height: `${(DHONI_TUMBLE_ITEMS.length + 3.2) * 55}vh` }}
           className="relative w-full bg-black"
         >
           <div
             className="sticky top-0 w-full h-[100dvh] flex flex-col items-center justify-center px-[5vw] overflow-hidden"
             style={{ paddingTop: 'calc(var(--nav-h, 72px) + 1vh)' }}
           >
-            <div className="flex items-center gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] text-[#f5a524] mb-4">
-              <span className="inline-block w-6 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
-              <span>Inspiration · 07</span>
-              <span className="inline-block w-6 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
+            <div
+              ref={tumbleStageWrapRef}
+              className="w-full flex flex-col items-center justify-center will-change-transform"
+            >
+              <div className="flex items-center gap-3 text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] text-[#f5a524] mb-4">
+                <span className="inline-block w-6 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
+                <span>Inspiration · 07</span>
+                <span className="inline-block w-6 h-[1px] bg-[#f5a524]/70" aria-hidden="true" />
+              </div>
+              <TumbleCarousel
+                items={DHONI_TUMBLE_ITEMS}
+                cardWidth={240}
+                rotation={30}
+                verticalOffset={50}
+                inactiveScale={0.6}
+                visibleRange={2.4}
+                borderRadius={16}
+                titleBlur={2}
+                mistBlur={2.6}
+                speed={1}
+                autoplay={false}
+                loop={false}
+                showTitles={false}
+                showControls
+                showCounter
+                enableDrag={false}
+                externalTargetRef={tumbleProgressRef}
+                onStepRequest={scrollToTumbleIndex}
+              />
             </div>
-            <TumbleCarousel
-              items={DHONI_TUMBLE_ITEMS}
-              cardWidth={240}
-              rotation={30}
-              verticalOffset={50}
-              inactiveScale={0.6}
-              visibleRange={2.4}
-              borderRadius={16}
-              titleBlur={2}
-              mistBlur={7.5}
-              speed={1}
-              autoplay={false}
-              loop={false}
-              showTitles={false}
-              showControls
-              showCounter
-              enableDrag={false}
-              externalTargetRef={tumbleProgressRef}
-              onStepRequest={scrollToTumbleIndex}
-            />
+
+            {/* Closing giant horizontal scroll-scrubbed statement */}
+            <div
+              ref={closingOverlayRef}
+              aria-label="Motion turns words into moments"
+              className="absolute inset-0 flex items-center overflow-hidden"
+              style={{
+                paddingTop: 'calc(var(--nav-h, 72px) + 1vh)',
+                opacity: 0,
+                pointerEvents: 'none'
+              }}
+            >
+              <div
+                ref={closingMarqueeTrackRef}
+                className="whitespace-nowrap will-change-transform flex items-center"
+                style={{
+                  fontSize: 'clamp(3.6rem, 9.2vw, 9.5rem)',
+                  fontWeight: 900,
+                  lineHeight: 1,
+                  letterSpacing: '-0.02em',
+                  color: '#ffffff'
+                }}
+              >
+                {'MOTION TURNS WORDS INTO MOMENTS'.split('').map((ch, idx) => (
+                  <span
+                    key={idx}
+                    ref={(el) => {
+                      closingCharRefs.current[idx] = el;
+                    }}
+                    className="inline-block will-change-transform"
+                  >
+                    {ch === ' ' ? '\u00A0' : ch}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
         </>
@@ -1161,7 +1255,7 @@ export default function ProjectsSection({ className = '' }) {
               inactiveScale={0.6}
               visibleRange={2.2}
               borderRadius={16}
-              mistBlur={7.5}
+              mistBlur={2.6}
               speed={1}
               autoplay
               autoplayDelay={3000}
@@ -1170,6 +1264,61 @@ export default function ProjectsSection({ className = '' }) {
               showControls
               showCounter
               enableDrag
+            />
+          </div>
+
+          {/* 4. Closing kinetic statement */}
+          <div
+            aria-label="Motion turns words into moments"
+            className="mt-12 mb-8 flex flex-col items-center justify-center text-center gap-2 py-6 px-2 overflow-visible"
+          >
+            <DominoLettering
+              text="Motion turns"
+              color="#ffffff"
+              fall="side"
+              direction="right"
+              trigger="view"
+              intro={!reducedMotion}
+              delay={0.05}
+              stagger={0.025}
+              chain
+              clickTopple
+              loop={false}
+              push={1.8}
+              toppleAt={20}
+              area="self"
+              uppercase
+              className="overflow-visible"
+              style={{
+                fontSize: 'clamp(2rem, 8.5vw, 4.2rem)',
+                fontWeight: 900,
+                lineHeight: 1.04,
+                letterSpacing: '0.015em'
+              }}
+            />
+            <DominoLettering
+              text="words into moments"
+              color="#f5a524"
+              fall="side"
+              direction="right"
+              trigger="view"
+              intro={!reducedMotion}
+              delay={0.22}
+              stagger={0.025}
+              chain
+              clickTopple
+              loop={false}
+              push={1.8}
+              toppleAt={20}
+              area="self"
+              uppercase
+              className="overflow-visible"
+              style={{
+                fontSize: 'clamp(2rem, 8.5vw, 4.2rem)',
+                fontWeight: 900,
+                lineHeight: 1.04,
+                letterSpacing: '0.015em'
+              }}
             />
           </div>
         </div>

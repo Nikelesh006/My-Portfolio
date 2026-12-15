@@ -134,14 +134,14 @@ export default function TumbleCarousel({
         const tScale = clamp(absOffset, 0, 1);
         const scale = 1 - (1 - inactiveScale) * tScale - Math.max(0, absOffset - 1) * 0.08;
 
-        // Mist / fog opacity + blur on distant cards
-        let opacity = clamp(1 - Math.max(0, absOffset - 0.15) * 0.26, 0.12, 1);
+        // Subtle mist / fog opacity + gentle blur on distant cards
+        let opacity = clamp(1 - Math.max(0, absOffset - 0.18) * 0.18, 0.22, 1);
         if (absOffset > visibleRange - 0.55) {
           opacity = clamp(1 - (absOffset - (visibleRange - 0.55)) / 0.55, 0, 1);
         }
         const blurAmt =
-          mistBlur > 0 && absOffset > 0.12
-            ? clamp((absOffset - 0.12) * mistBlur, 0, 16)
+          mistBlur > 0 && absOffset > 0.25
+            ? clamp((absOffset - 0.25) * mistBlur, 0, 6)
             : 0;
 
         el.style.transform = `translate3d(calc(-50% + ${x.toFixed(2)}px), calc(-50% + ${y.toFixed(2)}px), 0) rotate(${rot.toFixed(2)}deg) scale(${Math.max(0.1, scale).toFixed(4)})`;
