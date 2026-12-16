@@ -103,7 +103,8 @@ export default function Home() {
   const [isAboutOverNav, setIsAboutOverNav] = useState(false);
   const [isProjectsOverNav, setIsProjectsOverNav] = useState(false);
   const [isDhoniOverNav, setIsDhoniOverNav] = useState(false);
-  const isDarkNav = isAboutOverNav || isProjectsOverNav || isDhoniOverNav;
+  const [isExperienceOverNav, setIsExperienceOverNav] = useState(false);
+  const isDarkNav = isAboutOverNav || isProjectsOverNav || isDhoniOverNav || isExperienceOverNav;
   const cardRef = useRef(null);
   const navLockRef = useRef(false);
   const navLockCleanupRef = useRef(null);
@@ -375,7 +376,8 @@ export default function Home() {
     const aboutEl = document.getElementById('about');
     const projectsEl = document.getElementById('projects');
     const dhoniEl = document.getElementById('dhoni');
-    if (!aboutEl && !projectsEl && !dhoniEl) return undefined;
+    const expEl = document.getElementById('experience');
+    if (!aboutEl && !projectsEl && !dhoniEl && !expEl) return undefined;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -383,6 +385,7 @@ export default function Home() {
           if (entry.target === aboutEl) setIsAboutOverNav(entry.isIntersecting);
           if (entry.target === projectsEl) setIsProjectsOverNav(entry.isIntersecting);
           if (entry.target === dhoniEl) setIsDhoniOverNav(entry.isIntersecting);
+          if (entry.target === expEl) setIsExperienceOverNav(entry.isIntersecting);
         }
       },
       {
@@ -393,6 +396,7 @@ export default function Home() {
     if (aboutEl) observer.observe(aboutEl);
     if (projectsEl) observer.observe(projectsEl);
     if (dhoniEl) observer.observe(dhoniEl);
+    if (expEl) observer.observe(expEl);
     return () => observer.disconnect();
   }, []);
 

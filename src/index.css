@@ -485,7 +485,8 @@ body {
 }
 
 #about .about-display-word,
-#skills .about-display-word {
+#skills .about-display-word,
+#experience .about-display-word {
   color: #ffffff;
   background: linear-gradient(#ffffff 0% 42%, rgba(235, 238, 245, 0.85) 72%, rgba(165, 170, 185, 0.32) 100%);
   -webkit-background-clip: text;
