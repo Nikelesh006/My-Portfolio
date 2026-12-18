@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import SectionHeading from './SectionHeading';
+import AnimatedHeading from './AnimatedHeading';
 
 const KEY_ROWS = [14, 14, 13, 12, 9];
 
@@ -218,12 +219,14 @@ export default function ExperienceSection() {
           </div>
 
           <div className="flex items-center gap-4 flex-wrap">
-            <h3
-              className="font-black uppercase tracking-[-0.025em] leading-[0.98] bg-gradient-to-b from-white via-white to-white/55 bg-clip-text text-transparent"
+            <AnimatedHeading
+              as="h3"
+              text="Code Craft"
+              splitBy="chars"
+              className="font-black uppercase tracking-[-0.025em] leading-[0.98]"
+              spanClassName="bg-gradient-to-b from-white via-white to-white/55 bg-clip-text text-transparent"
               style={{ fontSize: 'clamp(34px, 4.2vw, 66px)' }}
-            >
-              Code Craft
-            </h3>
+            />
             <a
               href="https://www.codecraftnet.com/"
               target="_blank"

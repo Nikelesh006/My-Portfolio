@@ -1,35 +1,19 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowUpRight, Mail, FileText, Menu, X } from 'lucide-react';
-import TechText from '../components/TechText';
-import GhostType from '../components/GhostType';
-import FluxLines from '../components/FluxLines';
-import ProfileCard from '../components/ProfileCard';
 import AboutSection from '../components/AboutSection';
 import SkillsSection from '../components/SkillsSection';
 import ProjectsSection from '../components/ProjectsSection';
 import DhoniSection from '../components/DhoniSection';
 import ExperienceSection from '../components/ExperienceSection';
+import AnimatedHeading from '../components/AnimatedHeading';
 import GooeyNav from '../components/GooeyNav';
 import { playClickSound } from '../lib/navigation';
 import portraitUrl from '../assets/me.png';
-import patternUrl from '../assets/profile-pattern.svg';
 
-const PROFILE = {
-  name: '',
-  title: 'Full Stack Developer',
-  handle: 'Nikelesh006',
-  status: 'Available',
-  statusColor: '#22c55e',
-  contactText: 'Contact'
-};
-const CARD_THEME = 'dark';
-const BACKDROP = '#1b1733';
-const PHOTO_POSITION = 'center bottom';
-const PHOTO_MODE = 'color-on-hover';
-const HERO_PAD_X = 'clamp(20px, 2.4vw, 56px)';
-const HERO_PAD_B = 'clamp(20px, 3.4vh, 44px)';
-const CARD_MAX = 378;
-const SOCIAL_PLACEMENT = 'right';
+const HERO_PAD_X = 'clamp(20px, 2.7vw, 56px)';
+const NAME_BLEED = true;
+const HERO_FRAME = false;
+const HEADROOM_FRACTION = 0.004;
 const EMAIL_HREF = 'mailto:nikelesh2006@gmail.com';
 
 const NAV_ITEMS = [
@@ -104,7 +88,7 @@ export default function Home() {
   const [isProjectsOverNav, setIsProjectsOverNav] = useState(false);
   const [isDhoniOverNav, setIsDhoniOverNav] = useState(false);
   const [isExperienceOverNav, setIsExperienceOverNav] = useState(false);
-  const isDarkNav = isAboutOverNav || isProjectsOverNav || isDhoniOverNav || isExperienceOverNav;
+  const isDarkNav = true;
   const cardRef = useRef(null);
   const navLockRef = useRef(false);
   const navLockCleanupRef = useRef(null);
@@ -127,9 +111,6 @@ export default function Home() {
       mqWide.removeEventListener('change', update);
     };
   }, []);
-
-  const effectiveSocialPlacement =
-    SOCIAL_PLACEMENT === 'right' && isDesktopNav && isWideEnoughForRightPills ? 'right' : 'left-row';
 
   // Prevent background scrolling when mobile menu modal is open
   useEffect(() => {
@@ -542,8 +523,50 @@ export default function Home() {
     }
   ];
 
+  // Pointer drift for Hero portrait (desktop only, rAF-throttled, transform-only)
+  const portraitWrapRef = useRef(null);
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return undefined;
+
+    let rafId = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const applyTransform = () => {
+      rafId = 0;
+      if (portraitWrapRef.current) {
+        portraitWrapRef.current.style.transform = `translate3d(${targetX.toFixed(2)}px, ${targetY.toFixed(2)}px, 0)`;
+      }
+    };
+
+    const handlePointerMove = (e) => {
+      if (window.innerWidth < 900) return;
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      targetX = -nx * 16; // up to 8px opposite to pointer
+      targetY = -ny * 16;
+      if (!rafId) rafId = window.requestAnimationFrame(applyTransform);
+    };
+
+    const handlePointerLeave = () => {
+      targetX = 0;
+      targetY = 0;
+      if (!rafId) rafId = window.requestAnimationFrame(applyTransform);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.addEventListener('mouseleave', handlePointerLeave);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('mouseleave', handlePointerLeave);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   return (
-    <main className="w-full min-h-screen bg-white flex flex-col items-center font-['Manrope',sans-serif] selection:bg-neutral-900 selection:text-white overflow-x-clip relative">
+    <main className="w-full min-h-screen bg-[#0a0a0e] flex flex-col items-center font-['Manrope',sans-serif] selection:bg-white selection:text-black overflow-x-clip relative">
       {/* Auth Error Notification Toast */}
       {authError && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[100] max-w-md w-[calc(100%-32px)] bg-neutral-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-neutral-700/80 flex items-center justify-between gap-3 text-xs sm:text-sm">
@@ -571,11 +594,10 @@ export default function Home() {
             : undefined
         }
         data-floating={NAV_FLOATING ? 'true' : undefined}
-        className={`portfolio-navbar fixed top-0 left-0 right-0 z-40 w-full px-4 sm:px-6 min-[900px]:px-[4vw] grid grid-cols-[1fr_auto_1fr] items-center transition-[padding] duration-[250ms] min-h-[clamp(60px,7.5vh,80px)] ${
-          isScrolled || activeSection === 'about' || activeSection === 'skills' || activeSection === 'projects'
-            ? 'py-3 sm:py-3.5'
-            : 'py-[clamp(16px,2.5vh,28px)]'
-        }`}
+        className={`portfolio-navbar fixed top-0 left-0 right-0 z-40 w-full px-4 sm:px-6 min-[900px]:px-[4vw] grid grid-cols-[1fr_auto_1fr] items-center transition-[padding] duration-[250ms] min-h-[clamp(60px,7.5vh,80px)] ${isScrolled || activeSection === 'about' || activeSection === 'skills' || activeSection === 'projects'
+          ? 'py-3 sm:py-3.5'
+          : 'py-[clamp(16px,2.5vh,28px)]'
+          }`}
       >
         {/* Left: Spacer to keep center nav optically centered */}
         <div className="flex items-center justify-self-start" aria-hidden="true" />
@@ -675,9 +697,8 @@ export default function Home() {
                     setMobileMenuOpen(false);
                     scrollToSection(item.id);
                   }}
-                  className={`flex items-center justify-between text-2xl font-bold tracking-tight text-left transition-colors cursor-pointer ${
-                    item.active ? 'text-black' : 'text-neutral-500 hover:text-black'
-                  }`}
+                  className={`flex items-center justify-between text-2xl font-bold tracking-tight text-left transition-colors cursor-pointer ${item.active ? 'text-black' : 'text-neutral-500 hover:text-black'
+                    }`}
                 >
                   <span>{item.label}</span>
                   {item.count ? (
@@ -727,173 +748,154 @@ export default function Home() {
       )}
 
       {/* ================= SECTION 1: HOME HERO ================= */}
-      <section
-        id="home"
-        ref={cardRef}
-        style={{
-          '--hero-pad-x': HERO_PAD_X,
-          '--hero-pad-b': HERO_PAD_B,
-          '--card-max': `${CARD_MAX}px`
-        }}
-        className="hero-section relative w-full min-h-[100dvh] min-[900px]:h-[100dvh] overflow-x-hidden min-[900px]:overflow-hidden bg-white box-border"
+      <div
+        className={`w-full ${
+          HERO_FRAME ? 'p-3 bg-[#0a0a0e]' : ''
+        }`}
       >
-        {/* FluxLines Background (z-0) */}
-        <div style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }} aria-hidden="true">
-          <FluxLines
-            lightMode
-            transparent
-            colors={['#111111', '#7c8cff', '#2dd4bf']}
-            glow={2}
-            rimWidth={0.2}
-            lineWidth={1}
-            flowDirection="down"
-            mouseInteraction
-            clickSwirl
-            opacity={0.5}
-            dpr={isMobile ? 1 : undefined}
+        <section
+          id="home"
+          ref={cardRef}
+          style={{
+            '--hero-pad-x': HERO_PAD_X,
+            '--hero-pad-top': 'calc(var(--nav-h, 72px) + clamp(8px, 2vh, 24px))',
+            '--hero-content-h': HERO_FRAME
+              ? 'calc(100dvh - 24px - var(--hero-pad-top))'
+              : 'calc(100dvh - var(--hero-pad-top))',
+            '--portrait-h': `calc((0.88 * var(--hero-content-h)) / ${1 - HEADROOM_FRACTION})`
+          }}
+          className={`hero-editorial relative w-full min-h-[100dvh] bg-[#0a0a0e] text-[#f4f5f8] box-border ${
+            HERO_FRAME
+              ? 'hero-editorial--framed rounded-[28px] overflow-hidden border border-white/[0.06]'
+              : 'overflow-hidden'
+          }`}
+        >
+          {/* 0) Background Spotlight & Vignette */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0"
+            style={{
+              background:
+                'radial-gradient(46vw circle at 24% 34%, rgba(255,255,255,0.07), transparent 70%), radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.5) 100%)'
+            }}
           />
-        </div>
 
-        {/* Two-Column Hero Grid */}
-        <div className="hero-grid">
-          {/* LEFT COLUMN: Name (Top) + Title Block (Bottom) */}
-          <div className="hero-left-col">
-            <div className="hero-name-wrapper overflow-hidden">
-              <TechText
-                key={fontLoaded ? 'anton-loaded' : 'anton-loading'}
-                text="NIKELESHWARAN"
-                fontFamily="Anton, sans-serif"
-                fontWeight={400}
-                fontSize={400}
-                letterSpacing={0.06}
-                align="left"
-                color="#0a0a0a"
-                accentColor="#0a0a0a"
-                reveal="letter"
-                dashLength={4}
-                dashGap={2}
-                specks={15}
-                intro="type"
-                introDuration={2}
-                clickKick
-                guides={false}
+          {/* 1) Outlined Giant Name (decorative layer) */}
+          <div
+            aria-hidden="true"
+            className={`hero-name-outline pointer-events-none select-none z-[1] ${
+              NAME_BLEED ? 'hero-name-outline--bleed' : 'hero-name-outline--fit'
+            }`}
+          >
+            <span className="hero-name-outline__text">NIKELESHWARAN</span>
+          </div>
+
+          {/* 2) Left Portrait */}
+          <div className="hero-portrait-anchor z-[2] pointer-events-none">
+            <div ref={portraitWrapRef} className="hero-portrait-drift">
+              <img
+                src={portraitUrl}
+                alt="Nikeleshwaran"
+                width={453}
+                height={500}
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                className="hero-portrait-img select-none"
               />
             </div>
+          </div>
 
-            <div className="hero-left-bottom">
-              <div className="hero-title-block w-full max-w-[min(100%,580px)] pointer-events-auto">
-                <div className="min-h-[clamp(54px,5.8vw,115px)] flex items-start">
-                  <GhostType
-                    as="h2"
-                    className="hero-ghost-title"
-                    text="Full Stack Developer"
-                    completions={[
-                      ', DevOps Engineer',
-                      ', Cloud Architect',
-                      ', AI Architect',
-                      ', Backend Engineer'
-                    ]}
-                    fontWeight={700}
-                    textColor="#0a0a0a"
-                    accentColor="#0a0a0a"
-                    ghostOpacity={0.4}
-                    align="left"
-                    typeSpeed={45}
-                    holdDelay={1800}
-                    loop
-                    startOnView
-                    pauseOnHover
-                    clickToAccept
-                    hint
-                    hintLabel="Tab"
-                    caret="bar"
-                    style={{
-                      fontSize: 'clamp(24px, 2.6vw, 52px)',
-                      fontWeight: 700,
-                      letterSpacing: '0.01em',
-                      lineHeight: 1.1,
-                      textTransform: 'uppercase'
-                    }}
-                  />
-                </div>
+          {/* 3) Bottom Fade over lowest 22% of the hero */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[22%] z-[3]"
+            style={{
+              background: 'linear-gradient(to top, #0a0a0e 0%, rgba(10,10,14,0.78) 45%, transparent 100%)'
+            }}
+          />
 
-                <p className="text-neutral-500 font-normal leading-relaxed text-[clamp(14px,1.1vw,18px)] mt-[clamp(8px,1.5vh,16px)] max-w-[46ch]">
-                  I build and ship full-stack products, from backend APIs to deployment pipelines.
-                </p>
+          {/* 4b) Headline Block (right of portrait) */}
+          <div className="hero-headline-col z-[4]">
+            <AnimatedHeading
+              as="h1"
+              text="HI - I'M NIKELESH, A FULL STACK DEVELOPER, CO-FOUNDER AND DEVOPS ENGINEER."
+              splitBy="words"
+              className="hero-headline"
+            />
 
-                <div className="flex items-center gap-3 mt-[clamp(12px,2vh,20px)]">
+            <div className="mt-[40px] flex flex-wrap items-center gap-6">
+              <a
+                href="#about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  playClickSound();
+                  document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="hero-learn-more-btn"
+              >
+                LEARN MORE
+              </a>
+            </div>
+
+            {/* Inline Social Row for <1100px viewports */}
+            <div className="hero-social-row min-[1100px]:hidden" aria-label="Social links">
+              {socialLinks.map((item) => {
+                const Icon = item.icon;
+                return (
                   <a
-                    href={EMAIL_HREF}
-                    className="inline-flex items-center gap-2 px-[clamp(20px,1.8vw,32px)] h-[clamp(44px,5vh,60px)] rounded-full bg-[#0a0a0a] text-white text-[clamp(14px,1.1vw,18px)] font-semibold hover:bg-neutral-800 transition-all shadow-xs shrink-0"
+                    key={item.name}
+                    href={item.href}
+                    target={item.isExternal ? '_blank' : undefined}
+                    rel={item.isExternal ? 'noopener noreferrer' : undefined}
+                    aria-label={item.name}
+                    className="hero-social-link"
                   >
-                    <span>Let's collaborate</span>
-                    <ArrowUpRight className="w-[clamp(14px,1.1vw,18px)] h-[clamp(14px,1.1vw,18px)]" />
+                    <Icon className="w-[22px] h-[22px]" />
                   </a>
-                  <a
-                    href="#resume"
-                    className="inline-flex sm:hidden items-center gap-1.5 px-4 h-[clamp(44px,5vh,60px)] rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-[clamp(14px,1.1vw,18px)] font-semibold transition-colors shrink-0"
-                  >
-                    <FileText className="w-4 h-4 text-neutral-600" />
-                    <span>Resume</span>
-                  </a>
-                </div>
-              </div>
-
-              <div className="hero-social-pills hero-social-pills--icons" aria-label="Social links">
-                {socialLinks.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <a
-                      key={item.name}
-                      href={item.href}
-                      target={item.isExternal ? '_blank' : undefined}
-                      rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                      aria-label={item.name}
-                      className="group relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#0a0a0a] border border-[#0a0a0a] shadow-xs text-white hover:bg-neutral-800 hover:-translate-y-0.5 transition-all duration-200"
-                    >
-                      <Icon className="w-[18px] h-[18px] shrink-0 transition-colors" />
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 translate-y-1 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-200 px-2.5 py-1 rounded-full bg-[#0a0a0a] text-white text-[11px] font-semibold tracking-wide whitespace-nowrap shadow-sm border border-white/15 z-20"
-                      >
-                        {item.name}
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* RIGHT COLUMN: ProfileCard */}
-          <div className="hero-right-col" style={{ '--photo-pos': PHOTO_POSITION }}>
-            <ProfileCard
-              className={`hero-profile ${PHOTO_MODE === 'color-on-hover' ? 'hero-profile--bw-hover' : ''}`}
-              avatarUrl={portraitUrl}
-              miniAvatarUrl={portraitUrl}
-              iconUrl={patternUrl}
-              name={PROFILE.name}
-              title={PROFILE.title}
-              handle={PROFILE.handle}
-              status={PROFILE.status}
-              statusColor={PROFILE.statusColor}
-              contactText={PROFILE.contactText}
-              theme={CARD_THEME}
-              backdropColor={BACKDROP}
-              holo={0.8}
-              glare={0.55}
-              tiltStrength={10}
-              parallax={8}
-              radius={18}
-              enableTilt
-              intro
-              showUserInfo
-              enableMobileTilt={false}
-              onContactClick={handleContact}
-            />
+          {/* 4c) Vertical Social Column (right edge, >=1100px) */}
+          <div className="hero-social-col hidden min-[1100px]:flex z-[4]" aria-label="Social links">
+            {socialLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  target={item.isExternal ? '_blank' : undefined}
+                  rel={item.isExternal ? 'noopener noreferrer' : undefined}
+                  aria-label={item.name}
+                  className="hero-social-link group"
+                >
+                  <Icon className="w-[22px] h-[22px]" />
+                  <span aria-hidden="true" className="hero-social-tooltip">
+                    {item.name}
+                  </span>
+                </a>
+              );
+            })}
           </div>
-        </div>
-      </section>
+
+          {/* 4d) Scroll Cue (bottom center) */}
+          <a
+            href="#about"
+            onClick={(e) => {
+              e.preventDefault();
+              playClickSound();
+              document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="hero-scroll-cue z-[4]"
+            aria-label="Scroll to About section"
+          >
+            <span className="hero-scroll-cue__label">SCROLL</span>
+            <span className="hero-scroll-cue__line" aria-hidden="true" />
+          </a>
+        </section>
+      </div>
 
       {/* ================= SECTION 2: ABOUT ================= */}
       <AboutSection />

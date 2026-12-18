@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import ActivityHistogram from './ActivityHistogram';
+import SectionHeading from './SectionHeading';
 
 const BC = [
   { text: 'I' },
@@ -106,18 +107,7 @@ export default function AboutSection({ className = '' }) {
       />
 
       {/* 2. Top Centered Display Heading "ABOUT ME" (Child 1: flex: 0 0 auto) */}
-      <div className="w-full text-center relative z-10 shrink-0 mb-[1.2vh] sm:mb-[2vh]">
-        <div className="inline-block relative">
-          <div
-            className="cursor-default select-none py-0.5 px-3 inline-block transition-transform duration-300 ease-out will-change-transform"
-            style={{
-              transform: `translate3d(${mousePos.x * 8}px, ${mousePos.y * 5}px, 0)`
-            }}
-          >
-            <h2 className="about-display-word">About Me</h2>
-          </div>
-        </div>
-      </div>
+      <SectionHeading text="About Me" className="mb-[1.2vh] sm:mb-[2vh]" />
 
       {/* 3. Text Block Wrapper (Child 2: flex: 1 1 auto, min-height: 0, centered vertically) */}
       <div className="w-full max-w-[min(90vw,1280px)] sm:max-w-[min(88vw,1280px)] mx-auto relative z-10 flex-1 min-h-0 flex flex-col justify-center text-left py-2 sm:py-0">

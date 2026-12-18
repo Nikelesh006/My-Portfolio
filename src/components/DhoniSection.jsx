@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import AnimatedHeading from './AnimatedHeading';
 import CometDial from './CometDial';
 
 const MISSION_7_URL = ''; // Add Mission 7 website URL here when live
@@ -330,12 +331,14 @@ export default function DhoniSection() {
 
         {/* Right-side editorial text */}
         <div className="flex flex-col items-start text-left gap-4 max-w-[50ch]">
-          <h2
-            className="font-black uppercase tracking-[-0.03em] leading-[0.95] whitespace-nowrap bg-gradient-to-b from-white via-white to-white/55 bg-clip-text text-transparent"
+          <AnimatedHeading
+            as="h2"
+            text="Mission 7"
+            splitBy="chars"
+            className="font-black uppercase tracking-[-0.03em] leading-[0.95] whitespace-nowrap"
+            spanClassName="bg-gradient-to-b from-white via-white to-white/55 bg-clip-text text-transparent"
             style={{ fontSize: 'clamp(34px, 4.4vw, 76px)' }}
-          >
-            Mission 7
-          </h2>
+          />
 
           <p
             className="font-normal leading-[1.65] text-white/75 max-w-[46ch]"
