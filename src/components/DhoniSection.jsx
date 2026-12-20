@@ -296,8 +296,10 @@ export default function DhoniSection() {
               }}
             >
               <span
-                className="about-display-word block font-black leading-[0.82]"
+                className="block font-black leading-[0.82] select-none"
                 style={{
+                  fontFamily: "'Krona One', 'Clash Display', 'Space Grotesk', sans-serif",
+                  fontStyle: 'normal',
                   fontSize: 'clamp(280px, 34vw, 480px)',
                   color: '#ffffff',
                   background:
@@ -305,6 +307,8 @@ export default function DhoniSection() {
                   WebkitBackgroundClip: 'text',
                   backgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
+                  WebkitMaskImage: 'linear-gradient(#000000 0% 45%, rgba(0, 0, 0, 0.25) 100%)',
+                  maskImage: 'linear-gradient(#000000 0% 45%, rgba(0, 0, 0, 0.25) 100%)',
                   filter: 'drop-shadow(0 4px 16px rgba(255, 255, 255, 0.08))'
                 }}
               >

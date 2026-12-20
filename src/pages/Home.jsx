@@ -5,6 +5,7 @@ import SkillsSection from '../components/SkillsSection';
 import ProjectsSection from '../components/ProjectsSection';
 import DhoniSection from '../components/DhoniSection';
 import ExperienceSection from '../components/ExperienceSection';
+import ContactSection from '../components/ContactSection';
 import AnimatedHeading from '../components/AnimatedHeading';
 import GooeyNav from '../components/GooeyNav';
 import { playClickSound } from '../lib/navigation';
@@ -21,7 +22,7 @@ const NAV_ITEMS = [
   { label: 'About', href: '#about' },
   { label: 'Skills', href: '#skills' },
   { label: 'Projects', href: '#projects' },
-  { label: 'Contact', href: 'mailto:nikelesh2006@gmail.com' }
+  { label: 'Contact', href: '#contact' }
 ];
 const PILL_COLOR = undefined;
 const GOOEY_COLORS = [];
@@ -149,8 +150,13 @@ export default function Home() {
   const [isProjectsOverNav, setIsProjectsOverNav] = useState(false);
   const [isDhoniOverNav, setIsDhoniOverNav] = useState(false);
   const [isExperienceOverNav, setIsExperienceOverNav] = useState(false);
+  const [isContactOverNav, setIsContactOverNav] = useState(false);
   const isDarkNav =
-    isSkillsOverNav || isProjectsOverNav || isDhoniOverNav || isExperienceOverNav;
+    isSkillsOverNav ||
+    isProjectsOverNav ||
+    isDhoniOverNav ||
+    isExperienceOverNav ||
+    isContactOverNav;
   const cardRef = useRef(null);
   const navLockRef = useRef(false);
   const navLockCleanupRef = useRef(null);
@@ -219,10 +225,14 @@ export default function Home() {
 
   const detectActiveSectionIndex = useCallback(() => {
     if (typeof window === 'undefined') return 0;
+    const contactEl = document.getElementById('contact');
     const projectsEl = document.getElementById('projects');
     const skillsEl = document.getElementById('skills');
     const aboutEl = document.getElementById('about');
 
+    if (contactEl && contactEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
+      return 4;
+    }
     if (projectsEl && projectsEl.getBoundingClientRect().top <= window.innerHeight * 0.45) {
       return 3;
     }
@@ -421,7 +431,8 @@ export default function Home() {
     const projectsEl = document.getElementById('projects');
     const dhoniEl = document.getElementById('dhoni');
     const expEl = document.getElementById('experience');
-    if (!aboutEl && !skillsEl && !projectsEl && !dhoniEl && !expEl) return undefined;
+    const contactEl = document.getElementById('contact');
+    if (!aboutEl && !skillsEl && !projectsEl && !dhoniEl && !expEl && !contactEl) return undefined;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -431,6 +442,7 @@ export default function Home() {
           if (entry.target === projectsEl) setIsProjectsOverNav(entry.isIntersecting);
           if (entry.target === dhoniEl) setIsDhoniOverNav(entry.isIntersecting);
           if (entry.target === expEl) setIsExperienceOverNav(entry.isIntersecting);
+          if (entry.target === contactEl) setIsContactOverNav(entry.isIntersecting);
         }
       },
       {
@@ -443,6 +455,7 @@ export default function Home() {
     if (projectsEl) observer.observe(projectsEl);
     if (dhoniEl) observer.observe(dhoniEl);
     if (expEl) observer.observe(expEl);
+    if (contactEl) observer.observe(contactEl);
     return () => observer.disconnect();
   }, []);
 
@@ -842,7 +855,7 @@ export default function Home() {
               { label: 'About', id: 'about', active: activeSection === 'about' },
               { label: 'Skills', id: 'skills', active: activeSection === 'skills' },
               { label: 'Projects', id: 'projects', active: activeSection === 'projects' },
-              { label: 'Contact', href: 'mailto:nikelesh2006@gmail.com', active: false }
+              { label: 'Contact', id: 'contact', active: activeSection === 'contact' }
             ].map((item) =>
               item.href ? (
                 <a
@@ -1068,6 +1081,9 @@ export default function Home() {
 
       {/* ================= SECTION 6: EXPERIENCE ================= */}
       <ExperienceSection />
+
+      {/* ================= SECTION 7: CONTACT ================= */}
+      <ContactSection />
     </main>
   );
 }

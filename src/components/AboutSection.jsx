@@ -125,7 +125,7 @@ export default function AboutSection({ className = '' }) {
           </div>
 
           {/* Copy Paragraphs */}
-          <div className="space-y-3 sm:space-y-[clamp(14px,2.6vh,28px)] text-[clamp(15px,3.9vw,19px)] sm:text-[clamp(18px,3.2vh,34px)] leading-[1.42] sm:leading-[1.4] font-medium tracking-tight">
+          <div className="font-['Plus_Jakarta_Sans',sans-serif] space-y-3 sm:space-y-[clamp(14px,2.6vh,28px)] text-[clamp(15px,3.9vw,19px)] sm:text-[clamp(18px,3.1vh,32px)] leading-[1.52] sm:leading-[1.48] font-normal tracking-[-0.01em]">
             {/* Paragraph 1 */}
             <p className="py-0">
               {BC.map((item, idx) => (

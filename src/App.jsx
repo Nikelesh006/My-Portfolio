@@ -11,6 +11,8 @@ export default function App() {
       window.history.replaceState(null, '', '/#skills');
     } else if (path === '/projects' || path === '/projects/') {
       window.history.replaceState(null, '', '/#projects');
+    } else if (path === '/contact' || path === '/contact/') {
+      window.history.replaceState(null, '', '/#contact');
     }
   }, []);
 
