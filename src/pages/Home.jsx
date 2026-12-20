@@ -25,7 +25,7 @@ const NAV_ITEMS = [
 ];
 const PILL_COLOR = undefined;
 const GOOEY_COLORS = [];
-const NAV_FLOATING = false;
+const NAV_FLOATING = true;
 
 function getInitialNavIndex() {
   if (typeof window === 'undefined') return 0;
@@ -34,6 +34,66 @@ function getInitialNavIndex() {
   const target = hash || path;
   const idx = NAV_ITEMS.findIndex((item) => item.href.slice(1) === target);
   return idx >= 0 ? idx : 0;
+}
+
+function extractHeroBodyContour(img) {
+  const sampleW = 220;
+  const sampleH = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * sampleW));
+  const off = document.createElement('canvas');
+  off.width = sampleW;
+  off.height = sampleH;
+  const ctx = off.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return [];
+
+  ctx.drawImage(img, 0, 0, sampleW, sampleH);
+  const { data } = ctx.getImageData(0, 0, sampleW, sampleH);
+  const isOpaque = (x, y) => data[(y * sampleW + x) * 4 + 3] > 64;
+
+  const leftPts = [];
+  const rightPts = [];
+  for (let y = 0; y < sampleH; y++) {
+    let lx = -1;
+    let rx = -1;
+    for (let x = 0; x < sampleW; x++) {
+      if (isOpaque(x, y)) {
+        lx = x;
+        break;
+      }
+    }
+    if (lx !== -1) {
+      for (let x = sampleW - 1; x >= lx; x--) {
+        if (isOpaque(x, y)) {
+          rx = x;
+          break;
+        }
+      }
+      leftPts.push([lx / sampleW, y / sampleH]);
+      rightPts.push([rx / sampleW, y / sampleH]);
+    }
+  }
+
+  if (rightPts.length < 10) return [];
+
+  // Gentle 1-pass 3-tap smooth so the glowing border hugs hair, ears, neck & shoulders tightly
+  const smoothSide = (arr) => {
+    const step = Math.max(1, Math.floor(arr.length / 150));
+    const pts = arr.filter((_, i) => i % step === 0);
+    const lastOrig = arr[arr.length - 1];
+    if (pts[pts.length - 1] !== lastOrig) pts.push(lastOrig);
+
+    const n = pts.length;
+    return pts.map((pt, i) => {
+      if (i === 0 || i >= n - 1) return pt;
+      const p0 = pts[i - 1];
+      const p2 = pts[i + 1];
+      return [(p0[0] + pt[0] + p2[0]) / 3, (p0[1] + pt[1] + p2[1]) / 3];
+    });
+  };
+
+  const smoothRight = smoothSide(rightPts);
+  const smoothLeft = smoothSide(leftPts);
+
+  return [...smoothLeft.reverse(), ...smoothRight];
 }
 
 function GithubIcon(props) {
@@ -85,10 +145,12 @@ export default function Home() {
     typeof window !== 'undefined' ? window.innerWidth >= 1300 : true
   );
   const [isAboutOverNav, setIsAboutOverNav] = useState(false);
+  const [isSkillsOverNav, setIsSkillsOverNav] = useState(false);
   const [isProjectsOverNav, setIsProjectsOverNav] = useState(false);
   const [isDhoniOverNav, setIsDhoniOverNav] = useState(false);
   const [isExperienceOverNav, setIsExperienceOverNav] = useState(false);
-  const isDarkNav = true;
+  const isDarkNav =
+    isSkillsOverNav || isProjectsOverNav || isDhoniOverNav || isExperienceOverNav;
   const cardRef = useRef(null);
   const navLockRef = useRef(false);
   const navLockCleanupRef = useRef(null);
@@ -355,15 +417,17 @@ export default function Home() {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const aboutEl = document.getElementById('about');
+    const skillsEl = document.getElementById('skills');
     const projectsEl = document.getElementById('projects');
     const dhoniEl = document.getElementById('dhoni');
     const expEl = document.getElementById('experience');
-    if (!aboutEl && !projectsEl && !dhoniEl && !expEl) return undefined;
+    if (!aboutEl && !skillsEl && !projectsEl && !dhoniEl && !expEl) return undefined;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.target === aboutEl) setIsAboutOverNav(entry.isIntersecting);
+          if (entry.target === skillsEl) setIsSkillsOverNav(entry.isIntersecting);
           if (entry.target === projectsEl) setIsProjectsOverNav(entry.isIntersecting);
           if (entry.target === dhoniEl) setIsDhoniOverNav(entry.isIntersecting);
           if (entry.target === expEl) setIsExperienceOverNav(entry.isIntersecting);
@@ -375,6 +439,7 @@ export default function Home() {
       }
     );
     if (aboutEl) observer.observe(aboutEl);
+    if (skillsEl) observer.observe(skillsEl);
     if (projectsEl) observer.observe(projectsEl);
     if (dhoniEl) observer.observe(dhoniEl);
     if (expEl) observer.observe(expEl);
@@ -523,37 +588,73 @@ export default function Home() {
     }
   ];
 
-  // Pointer drift for Hero portrait (desktop only, rAF-throttled, transform-only)
-  const portraitWrapRef = useRef(null);
+  // Alpha hit-test on portrait body + star glowing border around image on body hover
+  const portraitImgRef = useRef(null);
+  const starCanvasRef = useRef(null);
+  const portraitAlphaRef = useRef(null);
+  const isBodyHoveredRef = useRef(false);
+  const [isBodyHovered, setIsBodyHovered] = useState(false);
+
+  const handlePortraitLoad = useCallback((e) => {
+    const img = e.currentTarget;
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0);
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      portraitAlphaRef.current = {
+        width: canvas.width,
+        height: canvas.height,
+        data
+      };
+    } catch {
+      portraitAlphaRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) return undefined;
 
-    let rafId = 0;
-    let targetX = 0;
-    let targetY = 0;
-
-    const applyTransform = () => {
-      rafId = 0;
-      if (portraitWrapRef.current) {
-        portraitWrapRef.current.style.transform = `translate3d(${targetX.toFixed(2)}px, ${targetY.toFixed(2)}px, 0)`;
+    const isPointOnPortraitBody = (clientX, clientY) => {
+      const img = portraitImgRef.current;
+      const alphaMap = portraitAlphaRef.current;
+      if (!img) return false;
+      const rect = img.getBoundingClientRect();
+      if (
+        clientX < rect.left ||
+        clientX > rect.right ||
+        clientY < rect.top ||
+        clientY > rect.bottom
+      ) {
+        return false;
       }
+      if (!alphaMap) return true;
+      const u = (clientX - rect.left) / rect.width;
+      const v = (clientY - rect.top) / rect.height;
+      const px = Math.min(alphaMap.width - 1, Math.max(0, Math.floor(u * alphaMap.width)));
+      const py = Math.min(alphaMap.height - 1, Math.max(0, Math.floor(v * alphaMap.height)));
+      const alpha = alphaMap.data[(py * alphaMap.width + px) * 4 + 3];
+      return alpha > 24;
     };
 
     const handlePointerMove = (e) => {
       if (window.innerWidth < 900) return;
-      const nx = e.clientX / window.innerWidth - 0.5;
-      const ny = e.clientY / window.innerHeight - 0.5;
-      targetX = -nx * 16; // up to 8px opposite to pointer
-      targetY = -ny * 16;
-      if (!rafId) rafId = window.requestAnimationFrame(applyTransform);
+      const onBody = isPointOnPortraitBody(e.clientX, e.clientY);
+      if (isBodyHoveredRef.current !== onBody) {
+        isBodyHoveredRef.current = onBody;
+        setIsBodyHovered(onBody);
+      }
     };
 
     const handlePointerLeave = () => {
-      targetX = 0;
-      targetY = 0;
-      if (!rafId) rafId = window.requestAnimationFrame(applyTransform);
+      if (isBodyHoveredRef.current) {
+        isBodyHoveredRef.current = false;
+        setIsBodyHovered(false);
+      }
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -561,12 +662,79 @@ export default function Home() {
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('mouseleave', handlePointerLeave);
-      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 
+  // Static glowing border around hero portrait when cursor is on body
+  useEffect(() => {
+    const img = portraitImgRef.current;
+    const canvas = starCanvasRef.current;
+    if (!img || !canvas) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    let contour = [];
+
+    const drawStaticGlow = () => {
+      const rect = img.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (!w || !h) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pad = 28;
+      const targetW = Math.round((w + pad * 2) * dpr);
+      const targetH = Math.round((h + pad * 2) * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, pad * dpr, pad * dpr);
+      ctx.clearRect(-pad, -pad, w + pad * 2, h + pad * 2);
+
+      if (!isBodyHovered || contour.length <= 4) return;
+
+      const n = contour.length;
+      for (let i = 0; i < n - 1; i++) {
+        const yNorm = contour[i][1];
+        const bottomFade = yNorm > 0.88 ? Math.max(0, 1 - (yNorm - 0.88) / 0.12) : 1;
+        if (bottomFade <= 0.02) continue;
+
+        ctx.beginPath();
+        ctx.moveTo(contour[i][0] * w, contour[i][1] * h);
+        ctx.lineTo(contour[i + 1][0] * w, contour[i + 1][1] * h);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.82 * bottomFade).toFixed(3)})`;
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.95)';
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+      }
+    };
+
+    const initContour = () => {
+      if (!img.complete || !img.naturalWidth) return;
+      contour = extractHeroBodyContour(img);
+      drawStaticGlow();
+    };
+
+    if (img.complete && img.naturalWidth) {
+      initContour();
+    } else {
+      img.addEventListener('load', initContour, { once: true });
+    }
+
+    const ro = new ResizeObserver(drawStaticGlow);
+    ro.observe(img);
+
+    return () => {
+      ro.disconnect();
+      img.removeEventListener('load', initContour);
+    };
+  }, [isBodyHovered]);
+
   return (
-    <main className="w-full min-h-screen bg-[#0a0a0e] flex flex-col items-center font-['Manrope',sans-serif] selection:bg-white selection:text-black overflow-x-clip relative">
+    <main className="w-full min-h-screen bg-[#c6cbd4] flex flex-col items-center font-['Manrope',sans-serif] selection:bg-[#0a0a0e] selection:text-white overflow-x-clip relative">
       {/* Auth Error Notification Toast */}
       {authError && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[100] max-w-md w-[calc(100%-32px)] bg-neutral-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-neutral-700/80 flex items-center justify-between gap-3 text-xs sm:text-sm">
@@ -750,7 +918,7 @@ export default function Home() {
       {/* ================= SECTION 1: HOME HERO ================= */}
       <div
         className={`w-full ${
-          HERO_FRAME ? 'p-3 bg-[#0a0a0e]' : ''
+          HERO_FRAME ? 'p-3 bg-[#c6cbd4]' : ''
         }`}
       >
         <section
@@ -764,22 +932,12 @@ export default function Home() {
               : 'calc(100dvh - var(--hero-pad-top))',
             '--portrait-h': `calc((0.88 * var(--hero-content-h)) / ${1 - HEADROOM_FRACTION})`
           }}
-          className={`hero-editorial relative w-full min-h-[100dvh] bg-[#0a0a0e] text-[#f4f5f8] box-border ${
+          className={`hero-editorial relative w-full min-h-[100dvh] bg-[#c6cbd4] text-[#0a0a0e] box-border ${
             HERO_FRAME
-              ? 'hero-editorial--framed rounded-[28px] overflow-hidden border border-white/[0.06]'
+              ? 'hero-editorial--framed rounded-[28px] overflow-hidden border border-black/[0.08]'
               : 'overflow-hidden'
           }`}
         >
-          {/* 0) Background Spotlight & Vignette */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0"
-            style={{
-              background:
-                'radial-gradient(46vw circle at 24% 34%, rgba(255,255,255,0.07), transparent 70%), radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.5) 100%)'
-            }}
-          />
-
           {/* 1) Outlined Giant Name (decorative layer) */}
           <div
             aria-hidden="true"
@@ -790,10 +948,11 @@ export default function Home() {
             <span className="hero-name-outline__text">NIKELESHWARAN</span>
           </div>
 
-          {/* 2) Left Portrait */}
+          {/* 2) Left Portrait (full color; star glowing border appears around body on hover) */}
           <div className="hero-portrait-anchor z-[2] pointer-events-none">
-            <div ref={portraitWrapRef} className="hero-portrait-drift">
+            <div className="relative inline-block">
               <img
+                ref={portraitImgRef}
                 src={portraitUrl}
                 alt="Nikeleshwaran"
                 width={453}
@@ -801,19 +960,17 @@ export default function Home() {
                 loading="eager"
                 decoding="async"
                 draggable={false}
+                onLoad={handlePortraitLoad}
                 className="hero-portrait-img select-none"
+              />
+              <canvas
+                ref={starCanvasRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-[28px] w-[calc(100%+56px)] h-[calc(100%+56px)] z-10 transition-opacity duration-300"
+                style={{ opacity: isBodyHovered ? 1 : 0 }}
               />
             </div>
           </div>
-
-          {/* 3) Bottom Fade over lowest 22% of the hero */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[22%] z-[3]"
-            style={{
-              background: 'linear-gradient(to top, #0a0a0e 0%, rgba(10,10,14,0.78) 45%, transparent 100%)'
-            }}
-          />
 
           {/* 4b) Headline Block (right of portrait) */}
           <div className="hero-headline-col z-[4]">
