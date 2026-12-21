@@ -83,14 +83,14 @@ export default function AboutSection({ className = '' }) {
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`about-section-container relative w-full bg-[#c6cbd4] text-[#0a0a0e] select-none ${className}`}
+      className={`about-section-container relative w-full bg-black text-white select-none ${className}`}
     >
       {/* 1. Centered Subtle Ambient Highlight */}
       <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] max-w-[650px] h-[340px] rounded-full pointer-events-none opacity-65 blur-[95px] transition-transform duration-300 ease-out will-change-transform"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] max-w-[650px] h-[340px] rounded-full pointer-events-none opacity-35 blur-[110px] transition-transform duration-300 ease-out will-change-transform"
         style={{
           background:
-            'radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.14) 45%, transparent 70%)',
+            'radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, rgba(139, 123, 255, 0.06) 45%, transparent 70%)',
           transform: `translate(calc(-50% + ${mousePos.x * 20}px), calc(-50% + ${mousePos.y * 15}px))`
         }}
         aria-hidden="true"
@@ -98,10 +98,10 @@ export default function AboutSection({ className = '' }) {
 
       {/* Subtle top-right light accent */}
       <div
-        className="absolute -top-12 -right-12 w-[320px] h-[320px] rounded-full pointer-events-none opacity-35 blur-[110px]"
+        className="absolute -top-12 -right-12 w-[320px] h-[320px] rounded-full pointer-events-none opacity-25 blur-[110px]"
         style={{
           background:
-            'radial-gradient(circle, rgba(255, 255, 255, 0.38) 0%, transparent 70%)'
+            'radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%)'
         }}
         aria-hidden="true"
       />
@@ -119,7 +119,7 @@ export default function AboutSection({ className = '' }) {
         >
           {/* Greeting */}
           <div className="mb-2 sm:mb-[clamp(10px,2vh,22px)]">
-            <h3 className="text-[clamp(22px,5.8vw,28px)] sm:text-[clamp(26px,4.4vh,52px)] font-bold text-[#0a0a0e] tracking-tight leading-snug">
+            <h3 className="text-[clamp(22px,5.8vw,28px)] sm:text-[clamp(26px,4.4vh,52px)] font-bold text-white tracking-tight leading-snug">
               Hi, I'm Nikelesh.
             </h3>
           </div>
@@ -132,7 +132,7 @@ export default function AboutSection({ className = '' }) {
                 <span
                   key={idx}
                   className={`inline-block mr-[0.26em] sm:mr-[0.28em] transition-colors duration-200 ${
-                    item.bold ? 'font-bold text-[#0a0a0e]' : 'font-normal text-[#0a0a0e]/75'
+                    item.bold ? 'font-bold text-white' : 'font-normal text-white/65'
                   }`}
                 >
                   {item.text}
@@ -147,10 +147,10 @@ export default function AboutSection({ className = '' }) {
                   key={idx}
                   className={`inline-block mr-[0.26em] sm:mr-[0.28em] transition-colors duration-200 ${
                     item.bold
-                      ? 'font-bold text-[#0a0a0e]'
+                      ? 'font-bold text-white'
                       : item.dim
-                        ? 'font-normal text-[#0a0a0e]/65 hover:text-[#0a0a0e]'
-                        : 'font-normal text-[#0a0a0e]/75'
+                        ? 'font-normal text-white/55 hover:text-white'
+                        : 'font-normal text-white/65'
                   }`}
                 >
                   {item.isLink ? (
@@ -158,7 +158,7 @@ export default function AboutSection({ className = '' }) {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#0a0a0e] font-bold underline underline-offset-4 sm:underline-offset-8 decoration-[#0a0a0e]/35 hover:decoration-[#0a0a0e] hover:text-[#0a0a0e] transition-colors cursor-pointer"
+                      className="text-white font-bold underline underline-offset-4 sm:underline-offset-8 decoration-white/35 hover:decoration-white hover:text-white transition-colors cursor-pointer"
                     >
                       {item.text}
                     </a>

@@ -486,6 +486,7 @@ body {
   color: #ffffff;
 }
 
+#about .about-display-word,
 #skills .about-display-word,
 #experience .about-display-word,
 #contact .about-display-word {
@@ -1378,11 +1379,11 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
 
   0%,
   100% {
-    -webkit-text-stroke-color: rgba(10, 10, 14, 0.1);
+    -webkit-text-stroke-color: rgba(255, 255, 255, 0.09);
   }
 
   50% {
-    -webkit-text-stroke-color: rgba(10, 10, 14, 0.2);
+    -webkit-text-stroke-color: rgba(255, 255, 255, 0.18);
   }
 }
 
@@ -1393,7 +1394,7 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   line-height: 0.88;
   letter-spacing: 0.015em;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(10, 10, 14, 0.13);
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.12);
   animation: hero-outline-breathe 6s ease-in-out infinite;
 }
 
@@ -1436,7 +1437,7 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   text-transform: uppercase;
   line-height: 0.98;
   letter-spacing: 0;
-  color: #0a0a0e;
+  color: #f4f5f8;
   font-size: clamp(40px, 4.3vw, 84px);
   text-wrap: balance;
   margin: 0;
@@ -1454,9 +1455,9 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #0a0a0e;
+  border: 1px solid #ffffff;
   background: transparent;
-  color: #0a0a0e;
+  color: #ffffff;
   font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
   font-weight: 500;
@@ -1468,12 +1469,12 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
 }
 
 .hero-learn-more-btn:hover {
-  background: #0a0a0e;
-  color: #ffffff;
+  background: #ffffff;
+  color: #0a0a0e;
 }
 
 .hero-learn-more-btn:focus-visible {
-  outline: 2px solid #0a0a0e;
+  outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
 
@@ -1507,12 +1508,12 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   justify-content: center;
   width: 44px;
   height: 44px;
-  color: rgba(10, 10, 14, 0.78);
+  color: rgba(255, 255, 255, 0.8);
   transition: color 180ms ease, transform 180ms ease;
 }
 
 .hero-social-link:hover {
-  color: #0a0a0e;
+  color: #ffffff;
   transform: translateX(-2px);
 }
 
@@ -1525,10 +1526,10 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   opacity: 0;
   transition: opacity 180ms ease;
   padding: 4px 10px;
-  background: rgba(10, 10, 14, 0.92);
-  border: 1px solid rgba(10, 10, 14, 0.15);
+  background: rgba(244, 245, 248, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(8px);
-  color: #ffffff;
+  color: #0a0a0e;
   font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 11px;
   text-transform: uppercase;
@@ -1557,7 +1558,7 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
   font-family: 'Geist Mono', ui-monospace, monospace;
   font-size: 12px;
   letter-spacing: 0.3em;
-  color: rgba(10, 10, 14, 0.78);
+  color: rgba(244, 245, 248, 0.82);
 }
 
 @keyframes hero-scroll-line {
@@ -1580,7 +1581,7 @@ header.portfolio-navbar[data-theme='dark'] .navbar-menu-btn {
 .hero-scroll-cue__line {
   width: 1px;
   height: 56px;
-  background: rgba(10, 10, 14, 0.8);
+  background: rgba(244, 245, 248, 0.82);
   transform-origin: top center;
   animation: hero-scroll-line 1.8s ease-in-out infinite;
 }

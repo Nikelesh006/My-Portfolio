@@ -214,11 +214,6 @@ export default function ExperienceSection() {
 
         {/* RIGHT COLUMN: Code Craft Full Stack & DevOps Experience */}
         <div className="w-full flex flex-col items-start text-left gap-4">
-          <div className="flex items-center gap-2.5 text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] text-[#8b7bff]">
-            <span className="inline-block w-5 h-[1px] bg-[#8b7bff]/75" aria-hidden="true" />
-            <span>Full Stack Developer &amp; Co-Founder</span>
-          </div>
-
           <div className="flex items-center gap-4 flex-wrap">
             <AnimatedHeading
               as="h3"

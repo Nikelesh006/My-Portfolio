@@ -70,7 +70,7 @@ export default function ProjectCard({
           />
         </div>
 
-        {/* Bold stylish project title, 3-line summary & stack details beside the ID card */}
+        {/* Bold stylish project title beside the ID card */}
         <div
           className={
             isListMode
@@ -82,17 +82,6 @@ export default function ProjectCard({
                 }`
           }
         >
-          {project.id !== 'megasifi' && project.kind ? (
-            <div
-              className={`font-mono text-[11px] sm:text-[12px] tracking-[0.22em] uppercase mb-2 flex items-center gap-2 ${
-                isCardLeft ? 'justify-start' : 'justify-end'
-              }`}
-              style={{ color: project.accent }}
-            >
-              <span>{project.kind}</span>
-            </div>
-          ) : null}
-
           <h3
             className="font-black uppercase tracking-[-0.03em] leading-[0.94] bg-gradient-to-b from-white via-white to-white/45 bg-clip-text text-transparent"
             style={{

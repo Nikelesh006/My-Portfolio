@@ -151,12 +151,7 @@ export default function Home() {
   const [isDhoniOverNav, setIsDhoniOverNav] = useState(false);
   const [isExperienceOverNav, setIsExperienceOverNav] = useState(false);
   const [isContactOverNav, setIsContactOverNav] = useState(false);
-  const isDarkNav =
-    isSkillsOverNav ||
-    isProjectsOverNav ||
-    isDhoniOverNav ||
-    isExperienceOverNav ||
-    isContactOverNav;
+  const isDarkNav = true;
   const cardRef = useRef(null);
   const navLockRef = useRef(false);
   const navLockCleanupRef = useRef(null);
@@ -747,7 +742,7 @@ export default function Home() {
   }, [isBodyHovered]);
 
   return (
-    <main className="w-full min-h-screen bg-[#c6cbd4] flex flex-col items-center font-['Manrope',sans-serif] selection:bg-[#0a0a0e] selection:text-white overflow-x-clip relative">
+    <main className="w-full min-h-screen bg-[#000000] flex flex-col items-center font-['Manrope',sans-serif] selection:bg-white selection:text-black overflow-x-clip relative">
       {/* Auth Error Notification Toast */}
       {authError && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[100] max-w-md w-[calc(100%-32px)] bg-neutral-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-neutral-700/80 flex items-center justify-between gap-3 text-xs sm:text-sm">
@@ -930,7 +925,7 @@ export default function Home() {
 
       {/* ================= SECTION 1: HOME HERO ================= */}
       <div
-        className={`w-full ${HERO_FRAME ? 'p-3 bg-[#c6cbd4]' : ''
+        className={`w-full ${HERO_FRAME ? 'p-3 bg-[#000000]' : ''
           }`}
       >
         <section
@@ -944,8 +939,8 @@ export default function Home() {
               : 'calc(100dvh - var(--hero-pad-top))',
             '--portrait-h': `calc((0.88 * var(--hero-content-h)) / ${1 - HEADROOM_FRACTION})`
           }}
-          className={`hero-editorial relative w-full min-h-[100dvh] bg-[#c6cbd4] text-[#0a0a0e] box-border ${HERO_FRAME
-            ? 'hero-editorial--framed rounded-[28px] overflow-hidden border border-black/[0.08]'
+          className={`hero-editorial relative w-full min-h-[100dvh] bg-[#000000] text-[#f4f5f8] box-border ${HERO_FRAME
+            ? 'hero-editorial--framed rounded-[28px] overflow-hidden border border-white/[0.08]'
             : 'overflow-hidden'
             }`}
         >
@@ -1001,7 +996,7 @@ export default function Home() {
                 }}
                 className="hero-learn-more-btn"
               >
-                LEARN MORE
+                ABOUT ME
               </a>
             </div>
 

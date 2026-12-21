@@ -40,9 +40,10 @@ function LinkedinLogo(props) {
 }
 
 const CONTACT_LINKS = [
-  { label: 'GitHub', href: 'https://github.com/Nikelesh006', icon: GithubLogo },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nikeleshwaran-t', icon: LinkedinLogo },
-  { label: 'Code Craft', href: 'https://www.codecraftnet.com/', icon: Globe }
+  { label: 'GitHub', href: 'https://github.com/Nikelesh006', icon: GithubLogo, external: true },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nikeleshwaran-t', icon: LinkedinLogo, external: true },
+  { label: 'Code Craft', href: 'https://www.codecraftnet.com/', icon: Globe, external: true },
+  { label: 'Email', href: `mailto:${EMAIL}`, icon: Mail, external: false }
 ];
 
 export default function ContactSection() {
@@ -178,8 +179,9 @@ export default function ContactSection() {
                 <a
                   key={item.label}
                   href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
+                  onClick={() => playClickSound()}
                   aria-label={item.label}
                   className="group relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/[0.05] border border-white/15 text-white/80 hover:bg-white hover:text-black hover:border-white transition-all duration-200"
                 >
