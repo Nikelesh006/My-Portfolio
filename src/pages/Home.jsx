@@ -930,9 +930,8 @@ export default function Home() {
 
       {/* ================= SECTION 1: HOME HERO ================= */}
       <div
-        className={`w-full ${
-          HERO_FRAME ? 'p-3 bg-[#c6cbd4]' : ''
-        }`}
+        className={`w-full ${HERO_FRAME ? 'p-3 bg-[#c6cbd4]' : ''
+          }`}
       >
         <section
           id="home"
@@ -945,18 +944,16 @@ export default function Home() {
               : 'calc(100dvh - var(--hero-pad-top))',
             '--portrait-h': `calc((0.88 * var(--hero-content-h)) / ${1 - HEADROOM_FRACTION})`
           }}
-          className={`hero-editorial relative w-full min-h-[100dvh] bg-[#c6cbd4] text-[#0a0a0e] box-border ${
-            HERO_FRAME
-              ? 'hero-editorial--framed rounded-[28px] overflow-hidden border border-black/[0.08]'
-              : 'overflow-hidden'
-          }`}
+          className={`hero-editorial relative w-full min-h-[100dvh] bg-[#c6cbd4] text-[#0a0a0e] box-border ${HERO_FRAME
+            ? 'hero-editorial--framed rounded-[28px] overflow-hidden border border-black/[0.08]'
+            : 'overflow-hidden'
+            }`}
         >
           {/* 1) Outlined Giant Name (decorative layer) */}
           <div
             aria-hidden="true"
-            className={`hero-name-outline pointer-events-none select-none z-[1] ${
-              NAME_BLEED ? 'hero-name-outline--bleed' : 'hero-name-outline--fit'
-            }`}
+            className={`hero-name-outline pointer-events-none select-none z-[1] ${NAME_BLEED ? 'hero-name-outline--bleed' : 'hero-name-outline--fit'
+              }`}
           >
             <span className="hero-name-outline__text">NIKELESHWARAN</span>
           </div>

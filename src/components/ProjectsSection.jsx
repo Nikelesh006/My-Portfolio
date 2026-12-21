@@ -288,7 +288,7 @@ function IntroPanel({
         />
         <DominoLettering
           text="animating the vision"
-          color="#c4b5fd"
+          color="#9ca3af"
           fall="side"
           direction="right"
           trigger="mount"
