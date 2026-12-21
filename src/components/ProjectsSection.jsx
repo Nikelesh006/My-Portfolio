@@ -808,11 +808,11 @@ export default function ProjectsSection({ className = '' }) {
         let opacity = 1;
         let blurPx = 0;
         if (dGallery < -0.15) {
-          opacity = clamp(1 - (-dGallery - 0.15) / 0.75, 0, 1);
-        } else if (dGallery > 0.25) {
-          const distT = clamp((dGallery - 0.25) / 0.75, 0, 1);
-          opacity = clamp(1 - distT * 0.72 - Math.max(0, dGallery - 1.2) * 0.14, 0.08, 1);
-          blurPx = clamp((dGallery - 0.25) * 18, 0, 22);
+          opacity = clamp(1 - (-dGallery - 0.15) / 0.55, 0, 1);
+        } else if (dGallery > 0.2) {
+          const distT = clamp((dGallery - 0.2) / 0.45, 0, 1);
+          opacity = clamp(1 - distT, 0, 1);
+          blurPx = clamp((dGallery - 0.2) * 18, 0, 22);
         }
         layerEl.style.transform = `translate3d(0, 0, ${z.toFixed(1)}px) scale(${scale.toFixed(4)})`;
         layerEl.style.opacity = opacity.toFixed(3);

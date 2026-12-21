@@ -1,19 +1,54 @@
 import { useState } from 'react';
-import { ArrowUp, ArrowUpRight, Check, Copy, Mail, Send } from 'lucide-react';
+import { ArrowUp, Check, Copy, Globe, Mail, Send } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import { playClickSound } from '../lib/navigation';
 
 const EMAIL = 'nikelesh2006@gmail.com';
 
+function GithubLogo(props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+    </svg>
+  );
+}
+
+function LinkedinLogo(props) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect x="2" y="9" width="4" height="12" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
 const CONTACT_LINKS = [
-  { label: 'GitHub', href: 'https://github.com/Nikelesh006' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nikeleshwaran-t' },
-  { label: 'Code Craft', href: 'https://www.codecraftnet.com/' }
+  { label: 'GitHub', href: 'https://github.com/Nikelesh006', icon: GithubLogo },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nikeleshwaran-t', icon: LinkedinLogo },
+  { label: 'Code Craft', href: 'https://www.codecraftnet.com/', icon: Globe }
 ];
 
 export default function ContactSection() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -28,8 +63,10 @@ export default function ContactSection() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (sending) return;
+
     const name = form.name.trim();
     const email = form.email.trim();
     const message = form.message.trim();
@@ -44,12 +81,37 @@ export default function ContactSection() {
     }
 
     setError('');
+    setSending(true);
     playClickSound();
-    setSubmitted(true);
 
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
-    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          _subject: `Portfolio Inquiry from ${name}`,
+          _replyto: email,
+          _template: 'table'
+        })
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data?.success === 'false' || data?.success === false) {
+        throw new Error(data?.message || 'Failed to send message.');
+      }
+
+      setSubmitted(true);
+    } catch {
+      setError(`Could not send automatically. Please email ${EMAIL} directly.`);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -63,11 +125,6 @@ export default function ContactSection() {
       <div className="w-full max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-10 lg:gap-16 items-center my-auto py-8">
         {/* Left Column: Direct Details & Links */}
         <div className="flex flex-col items-start text-left gap-5">
-          <div className="flex items-center gap-2.5 text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] text-white/65">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-            <span>Available for new projects</span>
-          </div>
-
           <h3
             className="font-bold tracking-tight text-white leading-[1.12]"
             style={{ fontSize: 'clamp(28px, 3.2vw, 48px)' }}
@@ -113,20 +170,29 @@ export default function ContactSection() {
             </button>
           </div>
 
-          {/* Quick Links */}
-          <div className="flex flex-wrap items-center gap-5 pt-2">
-            {CONTACT_LINKS.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-[0.14em] text-white/60 hover:text-white transition-colors"
-              >
-                <span>{item.label}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            ))}
+          {/* Quick Links (Logos) */}
+          <div className="flex flex-wrap items-center gap-3.5 pt-2" aria-label="Social links">
+            {CONTACT_LINKS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.label}
+                  className="group relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/[0.05] border border-white/15 text-white/80 hover:bg-white hover:text-black hover:border-white transition-all duration-200"
+                >
+                  <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-[calc(100%+8px)] left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 px-2.5 py-1 rounded-full bg-white text-black text-[11px] font-semibold tracking-wide whitespace-nowrap shadow-sm z-20"
+                  >
+                    {item.label}
+                  </span>
+                </a>
+              );
+            })}
           </div>
         </div>
 
@@ -137,13 +203,13 @@ export default function ContactSection() {
               <div className="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center">
                 <Check className="w-5 h-5 text-emerald-400" aria-hidden="true" />
               </div>
-              <h4 className="text-xl font-semibold text-white">Message ready to send</h4>
+              <h4 className="text-xl font-semibold text-white">Message sent</h4>
               <p className="text-sm text-white/65 leading-relaxed">
-                Your email client was opened with your message to{' '}
+                Thanks for reaching out! Your message has been sent to{' '}
                 <a href={`mailto:${EMAIL}`} className="text-white underline underline-offset-4">
                   {EMAIL}
                 </a>
-                . You can also send another note below.
+                . I&apos;ll get back to you soon.
               </p>
               <button
                 type="button"
@@ -217,9 +283,10 @@ export default function ContactSection() {
 
               <button
                 type="submit"
-                className="mt-1 inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-white text-black text-xs font-mono font-semibold uppercase tracking-[0.18em] hover:bg-neutral-200 transition-colors cursor-pointer"
+                disabled={sending}
+                className="mt-1 inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-white text-black text-xs font-mono font-semibold uppercase tracking-[0.18em] hover:bg-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
-                <span>Send Message</span>
+                <span>{sending ? 'Sending...' : 'Send Message'}</span>
                 <Send className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </form>

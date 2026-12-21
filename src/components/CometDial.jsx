@@ -71,6 +71,8 @@ export default function CometDial({
   const svgRef = useRef(null);
   const litRef = useRef(null);
   const headRef = useRef(null);
+  const needleRef = useRef(null);
+  const tickRefs = useRef([]);
   const comet = useRef([]);
   const figure = useRef(null);
   const target = useRef(clamp(value ?? defaultValue, min, max));
@@ -88,6 +90,25 @@ export default function CometDial({
   const k = 200 + (clamp(speed, 0, 100) / 100) * 700;
   const crit = 2 * Math.sqrt(k);
   const snap = v => (step > 0 ? clamp(Math.round((v - min) / step) * step + min, min, max) : clamp(v, min, max));
+
+  const TICK_COUNT = 37;
+  const speedoTicks = Array.from({ length: TICK_COUNT }, (_, idx) => {
+    const tf = idx / (TICK_COUNT - 1);
+    const deg = start + tf * sweep;
+    const rad = (deg * Math.PI) / 180;
+    const isMajor = idx % 6 === 0;
+    const rOuter = 71;
+    const rInner = isMajor ? 60 : 64.5;
+    return {
+      tf,
+      isMajor,
+      isRedline: tf >= 0.82,
+      x1: (100 + Math.cos(rad) * rInner).toFixed(2),
+      y1: (100 + Math.sin(rad) * rInner).toFixed(2),
+      x2: (100 + Math.cos(rad) * rOuter).toFixed(2),
+      y2: (100 + Math.sin(rad) * rOuter).toFixed(2)
+    };
+  });
 
   const commit = (v, finished, detail) => {
     const s = snap(v);
@@ -148,6 +169,24 @@ export default function CometDial({
     const f = clamp((r - min) / range, 0, 1);
     const ang = start + f * sweep;
     if (litRef.current) litRef.current.setAttribute('d', f > 0.0005 ? arcPath(start, ang) : '');
+    if (needleRef.current) {
+      needleRef.current.setAttribute('transform', `rotate(${ang.toFixed(2)} 100 100)`);
+    }
+    for (let idx = 0; idx < TICK_COUNT; idx++) {
+      const tickEl = tickRefs.current[idx];
+      if (!tickEl) continue;
+      const tf = idx / (TICK_COUNT - 1);
+      const isLit = f >= tf - 0.005;
+      const isRed = tf >= 0.82;
+      tickEl.style.stroke = isLit
+        ? isRed
+          ? '#ef4444'
+          : '#ffffff'
+        : isRed
+          ? 'rgba(239, 68, 68, 0.28)'
+          : 'rgba(255, 255, 255, 0.18)';
+      tickEl.style.opacity = isLit ? '0.95' : '0.65';
+    }
     if (headRef.current) {
       const [cx, cy] = pointAt(ang);
       if (headImage) {
@@ -367,6 +406,54 @@ export default function CometDial({
         onPointerDown={down}
         onKeyDown={key}
       >
+        {/* Inner Speedometer Ticks & Needle */}
+        <g aria-hidden="true" style={{ pointerEvents: 'none' }}>
+          <circle
+            cx="100"
+            cy="100"
+            r="57"
+            fill="none"
+            stroke="rgba(255, 255, 255, 0.08)"
+            strokeWidth="0.8"
+            strokeDasharray="2 3"
+          />
+          {speedoTicks.map((t, idx) => (
+            <line
+              key={idx}
+              ref={el => {
+                tickRefs.current[idx] = el;
+              }}
+              x1={t.x1}
+              y1={t.y1}
+              x2={t.x2}
+              y2={t.y2}
+              strokeWidth={t.isMajor ? 1.8 : 1.05}
+              strokeLinecap="round"
+              style={{
+                stroke: t.isRedline ? 'rgba(239, 68, 68, 0.28)' : 'rgba(255, 255, 255, 0.18)',
+                transition: 'stroke 120ms ease, opacity 120ms ease'
+              }}
+            />
+          ))}
+          <g ref={needleRef} transform={`rotate(${start.toFixed(2)} 100 100)`}>
+            <polygon
+              points="126,-1.6 154,0 126,1.6"
+              transform="translate(0 100)"
+              fill="#ef4444"
+            />
+            <line
+              x1="127"
+              y1="100"
+              x2="152"
+              y2="100"
+              stroke="#ffffff"
+              strokeWidth="1.1"
+              strokeLinecap="round"
+              opacity="0.85"
+            />
+          </g>
+        </g>
+
         <path className="comet-dial__track" d={arcPath(start, end)} strokeWidth={thickness} />
         <path ref={litRef} className="comet-dial__lit" strokeWidth={thickness} />
         <g className="comet-dial__comet">

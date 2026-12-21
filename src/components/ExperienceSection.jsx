@@ -20,7 +20,7 @@ export default function ExperienceSection() {
     const ny = (e.clientY - box.top) / box.height - 0.5;
     setTilt({
       rx: -ny * 9,
-      ry: nx * 12,
+      ry: nx * 8,
       gx: ((e.clientX - box.left) / box.width) * 100,
       gy: ((e.clientY - box.top) / box.height) * 100
     });
@@ -33,9 +33,10 @@ export default function ExperienceSection() {
   };
 
   const baseRx = isOpen ? 6 : -6;
-  const baseRy = isOpen ? 10 : -10;
-  const liftY = hovered ? -8 : 0;
-  const scale = hovered ? 1.04 : 1;
+  const baseRy = isOpen ? 5 : -10;
+  const baseY = isOpen ? 28 : -10;
+  const liftY = baseY + (hovered ? -6 : 0);
+  const scale = hovered ? 1.03 : 1;
 
   return (
     <section
@@ -45,9 +46,9 @@ export default function ExperienceSection() {
     >
       <SectionHeading text="Experience" />
 
-      <div className="flex-1 w-full max-w-[1320px] grid grid-cols-1 lg:grid-cols-[auto_minmax(0,1fr)] items-center gap-12 lg:gap-16 my-auto py-6">
+      <div className="flex-1 w-full max-w-[1320px] grid grid-cols-1 lg:grid-cols-[auto_minmax(0,1fr)] items-center gap-12 lg:gap-24 xl:gap-28 my-auto py-6">
         {/* LEFT COLUMN: Compact 3D Silver MacBook (Closed by default with Apple logo, opens on hover/click) */}
-        <div className="flex flex-col items-start justify-center">
+        <div className="flex flex-col items-start justify-center lg:pr-4">
           <div
             ref={laptopRef}
             role="button"
@@ -238,12 +239,42 @@ export default function ExperienceSection() {
             </a>
           </div>
 
-          <p
-            className="font-normal leading-[1.75] text-white/75"
+          <div
+            className="flex flex-col gap-4 font-normal leading-[1.75] text-white/85"
             style={{ fontSize: 'clamp(14.5px, 1.05vw, 17px)' }}
           >
-            As Full Stack Developer and Co-Founder at Code Craft, I build end-to-end web platforms—crafting interactive, responsive user interfaces with React alongside scalable backend services in Node.js and Express. I architect modular REST APIs, authentication, and database schemas across MongoDB, PostgreSQL, and Redis, while hardening deployments with Cloudflare WAF and SSL/TLS security and automating delivery through Docker, Jenkins CI/CD pipelines, and Linux orchestration.
-          </p>
+            <p>
+              As{' '}
+              <strong className="font-semibold text-white">
+                Full Stack Developer &amp; Co-Founder
+              </strong>{' '}
+              at Code Craft, I build end-to-end web platforms—crafting{' '}
+              <strong className="font-semibold text-white">
+                interactive React interfaces
+              </strong>{' '}
+              alongside scalable{' '}
+              <strong className="font-semibold text-white">
+                Node.js &amp; Express
+              </strong>{' '}
+              backend services.
+            </p>
+            <p>
+              I architect{' '}
+              <strong className="font-semibold text-white">
+                REST APIs, auth &amp; database schemas
+              </strong>{' '}
+              across MongoDB, PostgreSQL, and Redis, while hardening deployments
+              with{' '}
+              <strong className="font-semibold text-white">
+                Cloudflare WAF &amp; SSL/TLS security
+              </strong>{' '}
+              and automating delivery through{' '}
+              <strong className="font-semibold text-white">
+                Docker, Jenkins CI/CD, and Linux orchestration
+              </strong>
+              .
+            </p>
+          </div>
         </div>
       </div>
 

@@ -44,7 +44,7 @@ export default function ProjectCard({
           className={
             isListMode
               ? 'w-full h-[clamp(300px,46vh,420px)]'
-              : 'w-full h-full'
+              : 'absolute -inset-x-[24%] inset-y-0'
           }
         >
           <Lanyard
@@ -55,7 +55,7 @@ export default function ProjectCard({
             orientation="landscape"
             finish="glossy"
             cornerRadius={0.28}
-            size={0.68}
+            size={0.62}
             anchor="center"
             strapLength={0.34}
             strapColor="#18181b"
@@ -82,14 +82,16 @@ export default function ProjectCard({
                 }`
           }
         >
-          <div
-            className={`font-mono text-[11px] sm:text-[12px] tracking-[0.22em] uppercase mb-2 flex items-center gap-2 ${
-              isCardLeft ? 'justify-start' : 'justify-end'
-            }`}
-            style={{ color: project.accent }}
-          >
-            <span>{project.kind}</span>
-          </div>
+          {project.id !== 'megasifi' && project.kind ? (
+            <div
+              className={`font-mono text-[11px] sm:text-[12px] tracking-[0.22em] uppercase mb-2 flex items-center gap-2 ${
+                isCardLeft ? 'justify-start' : 'justify-end'
+              }`}
+              style={{ color: project.accent }}
+            >
+              <span>{project.kind}</span>
+            </div>
+          ) : null}
 
           <h3
             className="font-black uppercase tracking-[-0.03em] leading-[0.94] bg-gradient-to-b from-white via-white to-white/45 bg-clip-text text-transparent"
