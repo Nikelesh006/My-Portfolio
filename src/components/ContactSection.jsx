@@ -86,24 +86,25 @@ export default function ContactSection() {
     playClickSound();
 
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+      const formData = new FormData();
+      formData.append(
+        'access_key',
+        import.meta.env.VITE_WEB3FORMS_KEY || '37b6a74c-d1da-4d5b-b028-73c4a84b0d3b'
+      );
+      formData.append('subject', `Portfolio Inquiry from ${name}`);
+      formData.append('from_name', name);
+      formData.append('name', name);
+      formData.append('email', email);
+      formData.append('replyto', email);
+      formData.append('message', message);
+
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          message,
-          _subject: `Portfolio Inquiry from ${name}`,
-          _replyto: email,
-          _template: 'table'
-        })
+        body: formData
       });
 
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || data?.success === 'false' || data?.success === false) {
+      if (!response.ok || !data?.success) {
         throw new Error(data?.message || 'Failed to send message.');
       }
 
